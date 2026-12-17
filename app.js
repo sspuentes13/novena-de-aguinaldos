@@ -599,6 +599,12 @@
     activarSonido();
     M.campanita();
     bv.classList.add('oculto');
+    revisarSonido();
+  });
+  $('#btn-probar').addEventListener('click', () => {
+    activarSonido();
+    M.campanita();
+    setTimeout(() => { $('#aviso-titulo').textContent = '🔔 ¿No escuchó la campanita? Revise esto:'; aviso.hidden = false; }, 1600);
   });
   $('#btn-sin-sonido').addEventListener('click', () => {
     estado.auto = false;
@@ -680,12 +686,20 @@
   }
 
   // Los navegadores móviles pausan el audio: cualquier toque lo reactiva
-  ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, () => {
-    if (estado.sonido && M.ctx && M.ctx.state !== 'running') M.ctx.resume();
-  }, { passive: true }));
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, () => {
+    if (estado.sonido) M.iniciar();
+  }, { passive: true, capture: true }));
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && estado.sonido && M.ctx && M.ctx.state !== 'running') M.ctx.resume();
   });
+
+  // Aviso cuando el navegador no deja sonar (pestaña silenciada, permisos, etc.)
+  const aviso = $('#aviso-sonido');
+  function revisarSonido() {
+    setTimeout(() => { if (!M.activo) { $('#aviso-titulo').textContent = '🔇 No se está escuchando la música.'; aviso.hidden = false; } }, 800);
+  }
+  $('#aviso-probar').addEventListener('click', () => { activarSonido(); M.campanita(); revisarSonido(); });
+  $('#aviso-cerrar').addEventListener('click', () => { aviso.hidden = true; });
 
   /* ---------------- Arranque ---------------- */
   aplicarEscala();

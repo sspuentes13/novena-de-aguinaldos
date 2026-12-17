@@ -41,14 +41,69 @@
       return !!(window.AudioContext || window.webkitAudioContext);
     }
 
+    /* iPhone/iPad: el audio web se silencia con el interruptor de silencio.
+       Se declara la sesión como "reproducción" (como música o video) y se
+       mantiene un <audio> silencioso en bucle, para que suene igual que un video. */
+    _desbloquear() {
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+      } catch (e) {}
+      try {
+        if (!this.audioEl) {
+          const sr = 8000, n = sr; // 1 s de silencio, WAV PCM 8 bits
+          const buf = new ArrayBuffer(44 + n);
+          const v = new DataView(buf);
+          const txt = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+          txt(0, 'RIFF'); v.setUint32(4, 36 + n, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+          v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+          txt(36, 'data'); v.setUint32(40, n, true);
+          for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+          const a = document.createElement('audio');
+          a.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+          a.loop = true;
+          a.preload = 'auto';
+          a.setAttribute('playsinline', '');
+          a.setAttribute('x-webkit-airplay', 'deny');
+          a.volume = 1;
+          this.audioEl = a;
+        }
+        if (this.audioEl.paused) {
+          const pr = this.audioEl.play();
+          if (pr && pr.catch) pr.catch(() => {});
+        }
+      } catch (e) {}
+      if (this.ctx) {
+        if (this.ctx.state !== 'running') {
+          const pr = this.ctx.resume();
+          if (pr && pr.catch) pr.catch(() => {});
+        }
+        // truco clásico de iOS: reproducir un búfer vacío dentro del toque
+        try {
+          const b = this.ctx.createBufferSource();
+          b.buffer = this.ctx.createBuffer(1, 1, 22050);
+          b.connect(this.ctx.destination);
+          b.start(0);
+        } catch (e) {}
+      }
+    }
+
+    get activo() {
+      return !!this.ctx && this.ctx.state === 'running';
+    }
+
     iniciar() {
       if (!this.disponible) return false;
       if (this.ctx) {
-        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this._desbloquear();
         return true;
       }
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       const C = window.AudioContext || window.webkitAudioContext;
-      const ctx = (this.ctx = new C({ latencyHint: 'playback' }));
+      let ctx;
+      try { ctx = new C({ latencyHint: 'playback' }); } catch (e) { ctx = new C(); }
+      this.ctx = ctx;
+      this._desbloquear();
 
       this.comp = ctx.createDynamicsCompressor();
       this.comp.threshold.value = -16;

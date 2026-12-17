@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=4">
+<link rel="stylesheet" href="estilos.css?v=6">
 </head>
 <body>
 <canvas id="cielo" aria-hidden="true"></canvas>
@@ -25,8 +25,23 @@
     <p class="bv-sub">Recemos en familia mientras llega el Niño Dios</p>
     <p class="bv-dia" id="bv-dia"></p>
     <button class="btn-grande" id="btn-empezar">🎵 Comenzar la novena</button>
+    <button class="btn-texto" id="btn-probar">🔔 Probar sonido</button>
     <button class="btn-texto" id="btn-sin-sonido">Entrar sin sonido</button>
-    <p class="bv-nota">Suba el volumen de su dispositivo. En iPhone, quite el modo silencio.</p>
+    <p class="bv-nota">Suba el volumen de su dispositivo. Si no se oye la campanita, revise que la pestaña del navegador no esté silenciada.</p>
+  </div>
+</div>
+
+<!-- Aviso si el navegador no deja sonar -->
+<div id="aviso-sonido" role="alert" hidden>
+  <p><b id="aviso-titulo">🔇 No se está escuchando la música.</b></p>
+  <ul>
+    <li><b>iPhone / iPad (Safari):</b> toque <b>«aA»</b> o el menú de la barra de direcciones y elija <b>«Activar sonido de esta pestaña»</b> (<i>Unmute This Tab</i>).</li>
+    <li><b>Chrome:</b> clic derecho en la pestaña → <b>«Activar sonido del sitio»</b>.</li>
+    <li>Suba el volumen del dispositivo y revise que no haya audífonos o Bluetooth conectados por error.</li>
+  </ul>
+  <div class="aviso-botones">
+    <button class="btn-grande" id="aviso-probar">🔔 Probar otra vez</button>
+    <button class="btn-texto" id="aviso-cerrar">Cerrar</button>
   </div>
 </div>
 
@@ -131,8 +146,8 @@
   <p class="pie-nota">Texto tradicional de la Novena de Aguinaldos (Fray Fernando de Jesús Larrea, con los gozos y adiciones de la madre María Ignacia). Música interpretada por el navegador.</p>
 </footer>
 
-<script src="textos.js?v=4"></script>
-<script src="musica.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="textos.js?v=6"></script>
+<script src="musica.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
