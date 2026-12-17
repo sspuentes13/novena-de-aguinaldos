@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Novena de Aguinaldos · Novena virtual</title>
+<meta name="description" content="Novena de Aguinaldos colombiana virtual y animada: oraciones de todos los días, las nueve consideraciones, los gozos con el canto «Dulce Jesús mío» y villancicos.">
+<meta name="theme-color" content="#0a1630">
+<meta property="og:title" content="Novena de Aguinaldos · Novena virtual">
+<meta property="og:description" content="Recemos juntos la Novena de Aguinaldos: oraciones, consideraciones, gozos cantados y villancicos.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>⭐</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=3">
+</head>
+<body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+
+<!-- Pantalla de bienvenida (activa el sonido) -->
+<div id="bienvenida" role="dialog" aria-modal="true" aria-labelledby="bv-titulo">
+  <div class="bv-caja">
+    <div class="bv-estrella" aria-hidden="true">✦</div>
+    <h1 id="bv-titulo">Novena de Aguinaldos</h1>
+    <p class="bv-sub">Recemos en familia mientras llega el Niño Dios</p>
+    <p class="bv-dia" id="bv-dia"></p>
+    <button class="btn-grande" id="btn-empezar">🎵 Comenzar la novena</button>
+    <button class="btn-texto" id="btn-sin-sonido">Entrar sin sonido</button>
+    <p class="bv-nota">Suba el volumen de su dispositivo. En iPhone, quite el modo silencio.</p>
+  </div>
+</div>
+
+<!-- Barra superior fija -->
+<header id="barra">
+  <button class="barra-dia" id="barra-dia" aria-label="Cambiar de día">Día 1 ▾</button>
+  <nav class="barra-nav" id="barra-nav" aria-label="Secciones"></nav>
+  <div class="barra-ctrl">
+    <button id="btn-menos" aria-label="Letra más pequeña" title="Letra más pequeña">A−</button>
+    <button id="btn-mas" aria-label="Letra más grande" title="Letra más grande">A+</button>
+    <button id="btn-auto" aria-pressed="true" title="Cantar automáticamente después de cada gozo" aria-label="Canto automático">🎵<span class="txt"> Auto</span></button>
+    <button id="btn-parar" title="Detener música y lectura" aria-label="Detener sonido">⏹</button>
+  </div>
+  <div class="progreso"><span id="progreso"></span></div>
+</header>
+
+<!-- Portada animada -->
+<section id="portada">
+  <div class="guirnalda" id="guirnalda" aria-hidden="true"></div>
+  <svg class="pesebre" viewBox="0 0 600 300" aria-hidden="true">
+    <defs>
+      <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#fff6c8" stop-opacity="1"/>
+        <stop offset=".35" stop-color="#ffd76a" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#ffd76a" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="luzCuna" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#ffcf4d" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="fundido" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".18" stop-color="#fff" stop-opacity="1"/>
+        <stop offset=".82" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="mascaraColina" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="300"><rect width="600" height="300" fill="url(#fundido)"/></mask>
+      <linearGradient id="colina" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1b2f5c"/><stop offset="1" stop-color="#0a1630"/>
+      </linearGradient>
+    </defs>
+    <!-- estrella de Belén -->
+    <g class="estrella-belen" transform="translate(300 62)">
+      <circle r="58" fill="url(#halo)" class="halo"/>
+      <g class="rayos">
+        <path d="M0-46 L4-6 L0 0 L-4-6Z M0 46 L4 6 L0 0 L-4 6Z M-46 0 L-6-4 L0 0 L-6 4Z M46 0 L6-4 L0 0 L6 4Z" fill="#fff3c4"/>
+        <path d="M-24-24 L-3-1 L0 0 L-1-3Z M24 24 L3 1 L0 0 L1 3Z M24-24 L1-3 L0 0 L3-1Z M-24 24 L-1 3 L0 0 L-3 1Z" fill="#ffe39a"/>
+      </g>
+      <circle r="6" fill="#fffbe6"/>
+    </g>
+    <path class="rayo-luz" d="M300 70 L250 300 L350 300Z" fill="url(#luzCuna)" opacity=".18"/>
+    <!-- colinas -->
+    <path d="M0 250 Q120 190 230 235 T450 225 T600 240 V300 H0Z" fill="url(#colina)" mask="url(#mascaraColina)"/>
+    <!-- portal -->
+    <g transform="translate(300 250)">
+      <path d="M-120 0 V-70 L0-130 L120-70 V0" fill="#3b2412"/>
+      <path d="M-132-66 L0-140 L132-66" stroke="#6b4423" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M-100 0 V-66 L0-118 L100-66 V0Z" fill="#160d07" opacity=".85"/>
+      <!-- José -->
+      <g fill="#7c5a3a">
+        <path d="M-78 0 Q-82-50-70-62 Q-60-70-50-62 Q-40-50-44 0Z" fill="#5e3f22"/>
+        <circle cx="-60" cy="-72" r="10" fill="#d9b48a"/>
+        <path d="M-71-74 Q-60-92-48-74 Q-52-64-60-66 Q-68-64-71-74Z" fill="#5e3f22"/>
+        <rect x="-38" y="-95" width="3.5" height="95" rx="2" fill="#a9835a"/>
+      </g>
+      <!-- María -->
+      <g>
+        <path d="M44 0 Q40-38 56-50 Q70-56 80-46 Q90-30 84 0Z" fill="#2f5fa8"/>
+        <circle cx="64" cy="-55" r="9.5" fill="#e4c29b"/>
+        <path d="M52-56 Q60-74 76-58 Q80-40 84-30 L56-40Z" fill="#dfe8f7"/>
+      </g>
+      <!-- Pesebre y Niño -->
+      <ellipse cx="0" cy="-22" rx="46" ry="30" fill="url(#luzCuna)" class="luz-nino"/>
+      <path d="M-26-12 L26-12 L20 0 L-20 0Z" fill="#8a5a2b"/>
+      <path d="M-28-14 Q0-4 28-14" stroke="#e9c46a" stroke-width="5" fill="none"/>
+      <ellipse cx="0" cy="-17" rx="13" ry="6" fill="#fff8e6"/>
+      <circle cx="-10" cy="-19" r="5" fill="#f0cfa6"/>
+      <!-- buey y mula -->
+      <g fill="#4a3424" opacity=".9">
+        <ellipse cx="-24" cy="-48" rx="14" ry="9"/>
+        <path d="M-36-54 L-42-60 M-14-54 L-8-60" stroke="#c9b18c" stroke-width="3"/>
+        <ellipse cx="24" cy="-46" rx="12" ry="8" fill="#6d6461"/>
+        <path d="M18-54 L14-66 M28-54 L30-66" stroke="#6d6461" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </g>
+    <!-- ovejas -->
+    <g class="ovejas" fill="#f4f1ea">
+      <g transform="translate(110 262)"><ellipse rx="16" ry="10"/><circle cx="15" cy="-4" r="6" fill="#3a3a3a"/></g>
+      <g transform="translate(150 270) scale(.8)"><ellipse rx="16" ry="10"/><circle cx="15" cy="-4" r="6" fill="#3a3a3a"/></g>
+      <g transform="translate(482 266) scale(-.9 .9)"><ellipse rx="16" ry="10"/><circle cx="15" cy="-4" r="6" fill="#3a3a3a"/></g>
+    </g>
+  </svg>
+  <h1 class="titulo">Novena de Aguinaldos</h1>
+  <p class="subtitulo">Del 16 al 24 de diciembre · Novena virtual para rezar en familia</p>
+
+  <div class="velas" id="velas" role="group" aria-label="Escoja el día de la novena"></div>
+  <p class="ayuda-dia">Toque el día que van a rezar. Se encienden las velas de los días ya rezados.</p>
+</section>
+
+<main id="novena"></main>
+
+<footer>
+  <p>✦ ¡Feliz Navidad! ✦</p>
+  <p class="pie-nota">Texto tradicional de la Novena de Aguinaldos (Fray Fernando de Jesús Larrea, con los gozos y adiciones de la madre María Ignacia). Música interpretada por el navegador.</p>
+</footer>
+
+<script src="textos.js?v=3"></script>
+<script src="musica.js?v=3"></script>
+<script src="app.js?v=3"></script>
+</body>
+</html>
