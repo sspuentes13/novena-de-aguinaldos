@@ -679,6 +679,14 @@
     requestAnimationFrame(cuadro);
   }
 
+  // Los navegadores móviles pausan el audio: cualquier toque lo reactiva
+  ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, () => {
+    if (estado.sonido && M.ctx && M.ctx.state !== 'running') M.ctx.resume();
+  }, { passive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && estado.sonido && M.ctx && M.ctx.state !== 'running') M.ctx.resume();
+  });
+
   /* ---------------- Arranque ---------------- */
   aplicarEscala();
   pintarAuto();
