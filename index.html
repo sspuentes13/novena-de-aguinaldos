@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=7">
+<link rel="stylesheet" href="estilos.css?v=8">
 </head>
 <body>
 <canvas id="cielo" aria-hidden="true"></canvas>
@@ -150,8 +150,17 @@
   <p class="pie-nota">Texto tradicional de la Novena de Aguinaldos (Fray Fernando de Jesús Larrea, con los gozos y adiciones de la madre María Ignacia). Música interpretada por el navegador.</p>
 </footer>
 
-<script src="textos.js?v=7"></script>
-<script src="musica.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<!-- Reproductor de las versiones cantadas -->
+<div id="reproductor-flotante" aria-label="Reproductor del canto">
+  <div class="rf-barra"><span class="rf-titulo"></span><button id="rf-cerrar" type="button" aria-label="Detener canto">✕</button></div>
+  <div class="rf-video"><div id="yt-player"></div></div>
+  <div class="rf-ayuda">👆 Toque el video para que empiece a cantar</div>
+</div>
+<div id="mensaje" role="status" aria-live="polite"></div>
+
+<script src="textos.js?v=8"></script>
+<script src="canto.js?v=8"></script>
+<script src="musica.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

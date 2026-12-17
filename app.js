@@ -34,55 +34,30 @@
       ],
       acordes: [['G7', 3], ['C', 3], ['C', 3], ['Am', 3], ['G', 3], ['C', 3], ['G', 3], ['C', 3], ['G7', 3], ['C', 3]],
     },
-    noche: {
-      id: 'noche', titulo: 'Noche de paz', sub: 'Villancico tradicional (F. X. Gruber, 1818)', ico: '🌙',
-      bpm: 168, compas: 6, estilo: 'seisocho',
-      lineas: [
-        { t: 'Noche de paz, noche de amor,', n: [['R', 6], ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6], ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6]] },
-        { t: 'todo duerme en derredor.', n: [['D5', 4], ['D5', 2], ['B4', 6], ['C5', 4], ['C5', 2], ['G4', 6]] },
-        { t: 'Entre los astros que esparcen su luz,', n: [['A4', 4], ['A4', 2], ['C5', 3], ['B4', 1], ['A4', 2], ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6]] },
-        { t: 'bella anunciando al Niño Jesús,', n: [['A4', 4], ['A4', 2], ['C5', 3], ['B4', 1], ['A4', 2], ['G4', 3], ['A4', 1], ['G4', 2], ['E4', 6]] },
-        { t: 'brilla la estrella de paz,', n: [['D5', 4], ['D5', 2], ['F5', 3], ['D5', 1], ['B4', 2], ['C5', 6], ['E5', 6]] },
-        { t: 'brilla la estrella de paz.', n: [['C5', 2], ['G4', 2], ['E4', 2], ['G4', 3], ['F4', 1], ['D4', 2], ['C4', 12]] },
-      ],
-      acordes: [['C', 6], ['C', 24], ['G', 12], ['C', 12], ['F', 12], ['C', 12], ['F', 12], ['C', 12], ['G', 12], ['C', 12], ['C', 6], ['G7', 6], ['C', 12]],
-    },
-    navidad: {
-      id: 'navidad', titulo: 'Navidad, Navidad', sub: 'Con cascabeles (melodía tradicional)', ico: '🔔',
-      bpm: 132, compas: 4, estilo: 'marcha', cascabeles: true,
-      lineas: [
-        { t: '¡Navidad, Navidad, llegó la Navidad!', n: [['R', 4], ['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', .5], ['E5', 4]] },
-        { t: 'Con campanas y alegría vamos a cantar.', n: [['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', .5], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', .5], ['E5', .5], ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['D5', 2], ['G5', 2]] },
-        { t: '¡Navidad, Navidad, ya nació Jesús!', n: [['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', .5], ['E5', 4]] },
-        { t: 'En Belén está el Niño lleno de amor y luz.', n: [['F5', 1], ['F5', 1], ['F5', 1], ['F5', 1], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', .5], ['E5', .5], ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 4]] },
-      ],
-      acordes: [['G7', 4], ['C', 16], ['F', 4], ['C', 4], ['D7', 4], ['G', 4], ['C', 16], ['F', 4], ['C', 4], ['G7', 4], ['C', 4]],
-    },
-    deseamos: {
-      id: 'deseamos', titulo: 'Te deseamos feliz Navidad', sub: 'Villancico tradicional', ico: '🎄',
-      bpm: 138, compas: 3, estilo: 'vals',
-      lineas: [
-        { t: 'Te deseamos feliz Navidad,', n: [['R', 5], ['G4', 1], ['C5', 1], ['C5', .5], ['D5', .5], ['C5', .5], ['B4', .5], ['A4', 1], ['A4', 1]] },
-        { t: 'te deseamos feliz Navidad,', n: [['A4', 1], ['D5', 1], ['D5', .5], ['E5', .5], ['D5', .5], ['C5', .5], ['B4', 1], ['G4', 1]] },
-        { t: 'te deseamos feliz Navidad', n: [['G4', 1], ['E5', 1], ['E5', .5], ['F5', .5], ['E5', .5], ['D5', .5], ['C5', 1], ['A4', 1]] },
-        { t: '¡y un próspero Año Nuevo!', n: [['G4', .5], ['G4', .5], ['A4', 1], ['D5', 1], ['B4', 1], ['C5', 3]] },
-      ],
-      acordes: [['G7', 3], ['C', 3], ['C', 3], ['F', 3], ['D7', 3], ['G', 3], ['E7', 3], ['Am', 3], ['F', 1], ['G7', 2], ['C', 3]],
-    },
   };
-  const LISTA_VILLANCICOS = ['dulce', 'noche', 'navidad', 'deseamos'];
+  /* Formas de cantar el estribillo después de cada gozo */
+  const LETRA_DULCE = ['Dulce Jesús mío,', 'mi Niño adorado,', '¡ven a nuestras almas!', '¡Ven, no tardes tanto!'];
+  const LETRA_VEN = ['¡Ven, ven, ven,', 'ven a nuestras almas!', '¡Jesús, ven, ven, ven,', 'ven, no tardes tanto!'];
+  const OPCIONES_CANTO = [
+    { id: 'dulce', tipo: 'yt', video: 'Ncs5Mwthmvo', nombre: '«Dulce Jesús mío» cantado', letra: LETRA_DULCE },
+    { id: 'venven', tipo: 'yt', video: '3QRCOx0nUcs', nombre: '«Ven, ven, ven» cantado', letra: LETRA_VEN },
+    { id: 'familia', tipo: 'familia', nombre: 'Nuestra propia voz (grabada aquí)', letra: LETRA_DULCE },
+    { id: 'instrumental', tipo: 'instrumental', nombre: 'Solo música, sin voz (funciona sin internet)', letra: LETRA_DULCE },
+  ];
 
-  const ENLACES = [
-    ['Tutaina', 'tutaina villancico colombiano'],
-    ['Los peces en el río', 'los peces en el rio villancico'],
-    ['Mi burrito sabanero', 'mi burrito sabanero'],
-    ['El tamborilero', 'el tamborilero villancico'],
-    ['Campana sobre campana', 'campana sobre campana villancico'],
-    ['A la nanita nana', 'a la nanita nana villancico'],
-    ['Ven a nuestras almas (cantado)', 'dulce jesus mio ven a nuestras almas gozos novena'],
-    ['Noche de paz', 'noche de paz villancico'],
-    ['Pastores venid', 'pastores venid villancico'],
-    ['Antón tiruriru', 'anton tiruliru villancico'],
+  /* Villancicos cantados (versiones oficiales de Discos Fuentes / Fuentes Kids) */
+  const VILLANCICOS = [
+    { titulo: 'Dulce Jesús mío', sub: 'Los Niños Cantores de Navidad', video: 'FedA9fdjwy4', ico: '⭐' },
+    { titulo: 'Tutaina', sub: 'Los Niños Cantores de Navidad', video: '0LkaKKh1RCg', ico: '🎶' },
+    { titulo: 'Los peces en el río', sub: 'Los Niños Cantores de Navidad', video: 'goZ6wIKE58Q', ico: '🐟' },
+    { titulo: 'Campana sobre campana', sub: 'Los Niños Cantores de Navidad', video: 'HefqDlURayo', ico: '🔔' },
+    { titulo: 'A la nanita nana', sub: 'Los Niños Cantores de Navidad', video: 'U00-74vbcBI', ico: '🌙' },
+    { titulo: 'Antón tiruliruliru', sub: 'Los Niños Cantores de Navidad', video: '9GJNw4hXNhk', ico: '🥁' },
+    { titulo: 'Mi burrito sabanero', sub: 'Los Niños Cantores de Navidad', video: 'Hn-bxxoAvc4', ico: '🫏' },
+    { titulo: 'El tamborilero', sub: 'Fuentes Kids', video: '4J86shEjqQU', ico: '🥁' },
+    { titulo: 'Noche de paz', sub: 'Fuentes Kids', video: 'eEKd8rM0qf0', ico: '✨' },
+    { titulo: 'Pastores venid', sub: 'Fuentes Kids', video: 'yMPhoFLNNhE', ico: '🐑' },
+    { titulo: 'Ven a nuestras almas (Ven, ven, ven)', sub: 'Fuentes Kids', video: '3QRCOx0nUcs', ico: '🙏' },
   ];
 
   /* ---------------- Estado ---------------- */
@@ -99,7 +74,28 @@
     rezados: leer('rezados', []),
     sonido: false,
     guiado: false,
+    canto: leer('canto', 'dulce'),
   };
+  const C = window.Canto;
+  const opcionCanto = () => OPCIONES_CANTO.find((o) => o.id === estado.canto) || OPCIONES_CANTO[0];
+
+  /* ---------------- Control general del sonido ---------------- */
+  function algoSonando() {
+    return M.sonando || C.yt.sonando || C.familia.sonando;
+  }
+  function detenerTodo() {
+    M.detener();
+    C.yt.detener();
+    C.familia.detener();
+  }
+  let avisoTimer;
+  function avisar(texto) {
+    const t = $('#mensaje');
+    t.textContent = texto;
+    t.classList.add('visible');
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(() => t.classList.remove('visible'), 4500);
+  }
 
   /* ---------------- Utilidades de texto ---------------- */
   const parrafos = (lista, clase = '') => lista.map((p, i) => `<p class="${i === 0 ? clase : ''}">${p}</p>`).join('');
@@ -123,7 +119,7 @@
     const mismo = botonLeyendo === boton;
     pararLectura();
     if (mismo) return;
-    M.detener();
+    detenerTodo();
     // se divide en frases para evitar cortes en algunos navegadores
     const frases = texto.match(/[^.!?;:]+[.!?;:»]*/g) || [texto];
     frases.forEach((f, i) => {
@@ -218,35 +214,138 @@
 
   /* ---------------- Estribillo de los gozos ---------------- */
   let estribilloActivo = null;
+  function letraEstribillo(caja) {
+    const op = opcionCanto();
+    const viejo = $('.karaoke', caja);
+    // la versión instrumental conserva la letra sílaba por sílaba
+    const nuevo = op.tipo === 'instrumental' ? crearKaraoke(CANCIONES.dulce) : el('div', { class: 'karaoke' }, op.letra.map((l) => `<div class="k-linea">${l}</div>`).join(''));
+    if (viejo) viejo.replaceWith(nuevo); else caja.prepend(nuevo);
+  }
   function crearEstribillo(indice) {
     const caja = el('div', { class: 'estribillo revelar', 'data-estribillo': indice });
-    const k = crearKaraoke(CANCIONES.dulce);
-    caja.appendChild(k);
+    letraEstribillo(caja);
     const b = el('button', { class: 'btn', type: 'button' }, '🎵 Cantar');
     b.addEventListener('click', () => {
-      if (estribilloActivo === caja && M.sonando) { M.detener(); return; }
+      if (estribilloActivo === caja && algoSonando()) { detenerTodo(); return; }
       activarSonido();
       cantarEstribillo(caja);
     });
     caja.appendChild(b);
     return caja;
   }
-  function cantarEstribillo(caja) {
+  async function cantarEstribillo(caja) {
     const b = $('button', caja);
     const k = $('.karaoke', caja);
     if (estribilloActivo && estribilloActivo !== caja) {
       estribilloActivo.classList.remove('sonando');
       $('button', estribilloActivo).textContent = '🎵 Cantar';
     }
+    detenerTodo();
+    pararLectura();
     estribilloActivo = caja;
     caja.dataset.cantado = '1';
     caja.classList.add('sonando');
     b.textContent = '⏹ Detener';
-    return tocarConKaraoke(CANCIONES.dulce, k, () => {
-      caja.classList.remove('sonando');
-      b.textContent = '🎵 Cantar otra vez';
-      if (estribilloActivo === caja) estribilloActivo = null;
+    $$('.k-linea', k).forEach((x) => x.classList.add('activa'));
+
+    const op = opcionCanto();
+    let r;
+    if (op.tipo === 'yt' && C.yt.listo) {
+      r = await C.yt.reproducir(op.video, 'Estribillo · ' + op.nombre);
+      if (r === 'error') avisar('No se pudo cargar la versión cantada (¿sin internet?). Use «Solo música» mientras tanto.');
+    } else if (op.tipo === 'familia' && C.familia.existe) {
+      r = await C.familia.reproducir();
+    } else {
+      if (op.tipo === 'yt') avisar('La versión cantada necesita internet. Sonará la versión instrumental.');
+      if (op.tipo === 'familia') avisar('Aún no han grabado su canto. Use el botón 🎤 Grabar.');
+      r = (await tocarConKaraoke(CANCIONES.dulce, k)) ? 'completo' : 'detenido';
+    }
+    if (estribilloActivo === caja) estribilloActivo = null;
+    caja.classList.remove('sonando');
+    $$('.k-linea', k).forEach((x) => x.classList.remove('activa'));
+    b.textContent = '🎵 Cantar otra vez';
+    return r === 'completo';
+  }
+
+  /* Panel para elegir la forma de cantar y grabar a la familia */
+  function panelCanto() {
+    const caja = el('div', { class: 'panel-canto' });
+    caja.appendChild(el('div', { class: 'cuentas-tit' }, '¿Cómo quieren cantar el estribillo?'));
+    const grupo = el('div', { class: 'opciones-canto', role: 'radiogroup' });
+    OPCIONES_CANTO.forEach((op) => {
+      const lab = el('label', { class: 'opcion-canto' });
+      lab.innerHTML = `<input type="radio" name="canto" value="${op.id}"${op.id === estado.canto ? ' checked' : ''}> <span>${op.nombre}</span>`;
+      $('input', lab).addEventListener('change', () => {
+        estado.canto = op.id;
+        guardar('canto', op.id);
+        detenerTodo();
+        $$('.estribillo').forEach(letraEstribillo);
+        pintarGrabar();
+        if (op.tipo === 'yt' && C.yt.fallo) avisar('Sin conexión a internet: la versión cantada no está disponible ahora.');
+      });
+      grupo.appendChild(lab);
     });
+    caja.appendChild(grupo);
+
+    const g = el('div', { class: 'grabar' });
+    g.innerHTML = `<p class="grabar-ayuda">Grabe una vez a su familia cantando «Dulce Jesús mío, mi Niño adorado…» y la página lo repetirá después de cada gozo. Queda guardado solo en este equipo.</p>
+      <div class="acciones">
+        <button class="btn lleno" type="button" data-a="grabar">🎤 Grabar nuestro canto</button>
+        <button class="btn" type="button" data-a="oir">▶ Escuchar</button>
+        <button class="btn" type="button" data-a="borrar">🗑 Borrar</button>
+      </div>
+      <div class="nivel" aria-hidden="true"><span></span></div>
+      <p class="grabar-estado" aria-live="polite"></p>`;
+    caja.appendChild(g);
+
+    const bGrabar = $('[data-a="grabar"]', g), bOir = $('[data-a="oir"]', g), bBorrar = $('[data-a="borrar"]', g);
+    const nivel = $('.nivel span', g), est = $('.grabar-estado', g);
+    let reloj = null, segundos = 0;
+    function pintarGrabar() {
+      g.hidden = opcionCanto().tipo !== 'familia';
+      bOir.hidden = bBorrar.hidden = !C.familia.existe;
+      if (!C.familia.disponible) { bGrabar.disabled = true; est.textContent = 'Este navegador no permite grabar audio.'; }
+      else if (!C.familia.grabador) est.textContent = C.familia.existe ? '✓ Ya tienen un canto grabado.' : 'Todavía no hay canto grabado.';
+    }
+    caja._pintar = pintarGrabar;
+    async function terminar() {
+      clearInterval(reloj);
+      const ok = await C.familia.terminarGrabacion();
+      bGrabar.textContent = '🎤 Grabar otra vez';
+      bGrabar.classList.remove('grabando');
+      nivel.style.width = '0';
+      pintarGrabar();
+      est.textContent = ok ? '✓ ¡Canto guardado! Sonará después de cada gozo.' : 'La grabación quedó vacía. Intente de nuevo.';
+      if (ok) { estado.canto = 'familia'; guardar('canto', 'familia'); }
+    }
+    bGrabar.addEventListener('click', async () => {
+      if (C.familia.grabador) return terminar();
+      detenerTodo();
+      try {
+        await C.familia.grabar((v) => { nivel.style.width = Math.min(100, v * 160) + '%'; });
+      } catch (e) {
+        est.textContent = 'No se pudo usar el micrófono. Permita el acceso al micrófono para esta página e intente de nuevo.';
+        return;
+      }
+      bGrabar.textContent = '⏹ Terminar grabación';
+      bGrabar.classList.add('grabando');
+      segundos = 0;
+      est.textContent = '🔴 Grabando… canten ahora. (0 s)';
+      reloj = setInterval(() => {
+        segundos++;
+        est.textContent = `🔴 Grabando… canten ahora. (${segundos} s)`;
+        if (segundos >= 45) terminar();
+      }, 1000);
+    });
+    bOir.addEventListener('click', () => { detenerTodo(); C.familia.reproducir(); });
+    bBorrar.addEventListener('click', async () => {
+      await C.familia.borrar();
+      pintarGrabar();
+      est.textContent = 'Grabación borrada.';
+    });
+    C.familia.cargar().then(pintarGrabar);
+    pintarGrabar();
+    return caja;
   }
 
   /* ---------------- Construcción de la novena ---------------- */
@@ -336,7 +435,8 @@
     {
       const s = seccion('gozos', 'Gozos', 'Paso 5', 'Gozos · Aspiraciones para la venida del Niño Dios');
       const intro = el('div', { class: 'tarjeta revelar' });
-      intro.innerHTML = `<p class="indicacion">Una persona lee cada gozo y todos responden cantando el estribillo «Dulce Jesús mío». Con <b>🎵 Auto</b> activado, el canto suena solo al llegar a cada estribillo.</p>`;
+      intro.innerHTML = `<p class="indicacion">Una persona lee cada gozo y todos responden cantando el estribillo. Con <b>🎵 Auto</b> activado, el canto suena solo al detenerse en cada estribillo.</p>`;
+      intro.appendChild(panelCanto());
       const acc = el('div', { class: 'acciones' });
       const bGuiado = el('button', { class: 'btn lleno', type: 'button', id: 'btn-guiado' }, '▶ Rezar los gozos de forma guiada');
       bGuiado.addEventListener('click', () => (estado.guiado ? pararGuiado() : gozosGuiados()));
@@ -377,39 +477,42 @@
       main.appendChild(s);
     }
 
-    // 8. Villancicos
+    // 8. Villancicos (versiones cantadas)
     {
       const s = seccion('villancicos', 'Villancicos', 'Para terminar', 'Villancicos');
       const rep = el('div', { class: 'reproductor revelar' });
-      const escenario = el('div', { class: 'escenario' }, '<div class="vacio">Escoja un villancico para cantar con la letra en pantalla 🎶</div>');
+      const escenario = el('div', { class: 'escenario' }, '<div class="vacio">Toque un villancico para escucharlo cantado y cantar en familia 🎶</div>');
       rep.appendChild(escenario);
       const lista = el('div', { class: 'lista-villancicos' });
-      const botones = {};
+      const botones = [];
       let enLista = false;
 
-      function tocarVillancico(id) {
-        activarSonido();
-        const c = CANCIONES[id];
-        escenario.innerHTML = '';
-        const caja = el('div');
-        caja.appendChild(el('div', { class: 'k-titulo' }, c.titulo));
-        const k = crearKaraoke(c);
-        caja.appendChild(k);
-        escenario.appendChild(caja);
-        Object.values(botones).forEach((b) => b.classList.remove('sonando'));
-        botones[id].classList.add('sonando');
-        return tocarConKaraoke(c, k, () => botones[id].classList.remove('sonando'));
+      function marcar(i) {
+        botones.forEach((b, j) => b.classList.toggle('sonando', j === i));
+      }
+      async function tocarVillancico(i) {
+        const v = VILLANCICOS[i];
+        if (!C.yt.listo) {
+          avisar('Los villancicos cantados necesitan internet.');
+          return 'error';
+        }
+        detenerTodo();
+        pararLectura();
+        escenario.innerHTML = `<div><div class="k-titulo">Sonando ahora</div><div class="k-linea activa">${v.ico} ${v.titulo}</div><div class="vacio">${v.sub}</div></div>`;
+        marcar(i);
+        const r = await C.yt.reproducir(v.video, v.titulo);
+        marcar(-1);
+        return r;
       }
 
-      LISTA_VILLANCICOS.forEach((id) => {
-        const c = CANCIONES[id];
-        const b = el('button', { class: 'villancico', type: 'button' }, `<span class="ico">${c.ico}</span><span>${c.titulo}<small>${c.sub}</small></span>`);
+      VILLANCICOS.forEach((v, i) => {
+        const b = el('button', { class: 'villancico', type: 'button' }, `<span class="ico">${v.ico}</span><span>${v.titulo}<small>${v.sub}</small></span>`);
         b.addEventListener('click', () => {
           enLista = false;
-          if (b.classList.contains('sonando')) { M.detener(); return; }
-          tocarVillancico(id);
+          if (b.classList.contains('sonando')) { detenerTodo(); return; }
+          tocarVillancico(i);
         });
-        botones[id] = b;
+        botones.push(b);
         lista.appendChild(b);
       });
       rep.appendChild(lista);
@@ -418,36 +521,18 @@
       const bTodos = el('button', { class: 'btn oro', type: 'button' }, '▶ Tocar todos seguidos');
       bTodos.addEventListener('click', async () => {
         enLista = true;
-        for (const id of LISTA_VILLANCICOS) {
-          if (!enLista) break;
-          const completo = await tocarVillancico(id);
-          if (!completo) break;
-          await new Promise((r) => setTimeout(r, 900));
+        for (let i = 0; i < VILLANCICOS.length && enLista; i++) {
+          const r = await tocarVillancico(i);
+          if (r !== 'completo') break;
         }
         enLista = false;
       });
       const bParar = el('button', { class: 'btn', type: 'button' }, '⏹ Detener');
-      bParar.addEventListener('click', () => { enLista = false; M.detener(); });
+      bParar.addEventListener('click', () => { enLista = false; detenerTodo(); });
       fila.appendChild(bTodos);
       fila.appendChild(bParar);
       rep.appendChild(fila);
-
-      const vol = el('label', { class: 'volumen' }, '🔈 <input type="range" min="0" max="1" step="0.05" aria-label="Volumen"> 🔊');
-      const rango = $('input', vol);
-      rango.value = leer('volumen', 0.85);
-      M.setVolumen(Number(rango.value));
-      rango.addEventListener('input', () => { M.setVolumen(Number(rango.value)); guardar('volumen', Number(rango.value)); });
-      rep.appendChild(vol);
       s.appendChild(rep);
-
-      const t = el('div', { class: 'tarjeta revelar' });
-      t.innerHTML = '<h3>Más villancicos colombianos</h3><p>Abra la versión cantada en YouTube (se abre en otra pestaña):</p>';
-      const enl = el('div', { class: 'enlaces' });
-      ENLACES.forEach(([nombre, q]) => {
-        enl.appendChild(el('a', { href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q), target: '_blank', rel: 'noopener' }, '▶ ' + nombre));
-      });
-      t.appendChild(enl);
-      s.appendChild(t);
 
       const fin = el('div', { class: 'tarjeta fin revelar' });
       fin.innerHTML = `<p>${T.senalFinal}</p>`;
@@ -502,7 +587,7 @@
     $$('.gozo.leyendo').forEach((g) => g.classList.remove('leyendo'));
     const b = $('#btn-guiado');
     if (b) b.textContent = '▶ Rezar los gozos de forma guiada';
-    if (detenerMusica && fueGuiado && M.sonando) M.detener();
+    if (detenerMusica && fueGuiado && algoSonando()) detenerTodo();
   }
 
   /* ---------------- Observadores (scroll) ---------------- */
@@ -522,7 +607,7 @@
         if (!e.isIntersecting || e.intersectionRatio < 0.6) return;
         // espera a que la persona se detenga en el estribillo (evita que suene al pasar de largo)
         caja._espera = setTimeout(() => {
-          if (!estado.auto || !estado.sonido || estado.guiado || M.sonando || botonLeyendo) return;
+          if (!estado.auto || !estado.sonido || estado.guiado || algoSonando() || botonLeyendo || C.familia.grabador) return;
           if (caja.dataset.cantado === '1') return;
           cantarEstribillo(caja);
         }, 900);
@@ -559,7 +644,7 @@
   }
 
   function cambiarDia(d) {
-    M.detener();
+    detenerTodo();
     pararLectura();
     pararGuiado();
     estado.dia = d;
@@ -585,7 +670,8 @@
   const bAuto = $('#btn-auto');
   const pintarAuto = () => bAuto.setAttribute('aria-pressed', String(estado.auto));
   bAuto.addEventListener('click', () => { estado.auto = !estado.auto; guardar('auto', estado.auto); pintarAuto(); if (estado.auto) activarSonido(); });
-  $('#btn-parar').addEventListener('click', () => { M.detener(); pararLectura(); pararGuiado(); });
+  $('#btn-parar').addEventListener('click', () => { detenerTodo(); pararLectura(); pararGuiado(); });
+  $('#rf-cerrar').addEventListener('click', () => { detenerTodo(); });
   $('#barra-dia').addEventListener('click', () => $('#portada').scrollIntoView({ behavior: 'smooth' }));
 
   // progreso de lectura
@@ -726,6 +812,9 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
+
+  // Se prepara el reproductor de las versiones cantadas desde el inicio
+  C.yt.preparar(OPCIONES_CANTO[0].video);
 
   /* ---------------- Arranque ---------------- */
   aplicarEscala();
