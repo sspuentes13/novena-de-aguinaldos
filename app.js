@@ -474,7 +474,7 @@
       estribillos[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
       await esperar(900);
       if (!estado.guiado) return;
-      await cantarEstribillo(estribillos[0]);
+      if (!(await cantarEstribillo(estribillos[0]))) return;
       for (let i = 0; i < gozos.length && estado.guiado; i++) {
         const g = gozos[i];
         g.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -493,16 +493,16 @@
       }
       if (estado.guiado) $('#nino').scrollIntoView({ behavior: 'smooth' });
     } finally {
-      pararGuiado();
+      pararGuiado(false);
     }
   }
-  function pararGuiado() {
+  function pararGuiado(detenerMusica = true) {
     const fueGuiado = estado.guiado;
     estado.guiado = false;
     $$('.gozo.leyendo').forEach((g) => g.classList.remove('leyendo'));
     const b = $('#btn-guiado');
     if (b) b.textContent = '▶ Rezar los gozos de forma guiada';
-    if (fueGuiado && M.sonando) M.detener();
+    if (detenerMusica && fueGuiado && M.sonando) M.detener();
   }
 
   /* ---------------- Observadores (scroll) ---------------- */
@@ -517,14 +517,17 @@
     // canto automático después de cada gozo
     obsEstribillo = new IntersectionObserver((ents) => {
       ents.forEach((e) => {
-        if (!e.isIntersecting || e.intersectionRatio < 0.75) return;
         const caja = e.target;
-        if (!estado.auto || !estado.sonido || estado.guiado || M.sonando) return;
-        if (caja.dataset.cantado === '1') return;
-        if (botonLeyendo) return;
-        cantarEstribillo(caja);
+        clearTimeout(caja._espera);
+        if (!e.isIntersecting || e.intersectionRatio < 0.6) return;
+        // espera a que la persona se detenga en el estribillo (evita que suene al pasar de largo)
+        caja._espera = setTimeout(() => {
+          if (!estado.auto || !estado.sonido || estado.guiado || M.sonando || botonLeyendo) return;
+          if (caja.dataset.cantado === '1') return;
+          cantarEstribillo(caja);
+        }, 900);
       });
-    }, { threshold: [0.75] });
+    }, { threshold: [0, 0.6] });
     $$('.estribillo').forEach((x) => obsEstribillo.observe(x));
 
     obsSecciones = new IntersectionObserver((ents) => {
@@ -594,6 +597,7 @@
 
   // bienvenida
   const bv = $('#bienvenida');
+  const aviso = $('#aviso-sonido');
   $('#bv-dia').textContent = `Hoy: Día ${estado.dia} · ${T.consideraciones[estado.dia - 1].fecha}`;
   $('#btn-empezar').addEventListener('click', () => {
     activarSonido();
@@ -605,6 +609,11 @@
     activarSonido();
     M.campanita();
     setTimeout(() => { $('#aviso-titulo').textContent = '🔔 ¿No escuchó la campanita? Revise esto:'; aviso.hidden = false; }, 1600);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!aviso.hidden) aviso.hidden = true;
+    else if (!bv.classList.contains('oculto')) $('#btn-empezar').click();
   });
   $('#btn-sin-sonido').addEventListener('click', () => {
     estado.auto = false;
@@ -694,12 +703,29 @@
   });
 
   // Aviso cuando el navegador no deja sonar (pestaña silenciada, permisos, etc.)
-  const aviso = $('#aviso-sonido');
   function revisarSonido() {
     setTimeout(() => { if (!M.activo) { $('#aviso-titulo').textContent = '🔇 No se está escuchando la música.'; aviso.hidden = false; } }, 800);
   }
   $('#aviso-probar').addEventListener('click', () => { activarSonido(); M.campanita(); revisarSonido(); });
   $('#aviso-cerrar').addEventListener('click', () => { aviso.hidden = true; });
+
+  // Mantener la pantalla encendida durante la novena (celulares y tablets)
+  let bloqueoPantalla = null;
+  async function pantallaEncendida() {
+    try {
+      if ('wakeLock' in navigator && !bloqueoPantalla && document.visibilityState === 'visible') {
+        bloqueoPantalla = await navigator.wakeLock.request('screen');
+        bloqueoPantalla.addEventListener('release', () => { bloqueoPantalla = null; });
+      }
+    } catch (e) { bloqueoPantalla = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && bv.classList.contains('oculto')) pantallaEncendida(); });
+  bv.addEventListener('transitionend', () => pantallaEncendida(), { once: true });
+
+  // Funciona sin internet una vez abierta (útil en fincas o sin señal)
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
 
   /* ---------------- Arranque ---------------- */
   aplicarEscala();

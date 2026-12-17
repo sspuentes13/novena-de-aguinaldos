@@ -350,13 +350,13 @@
       const a = this.actual;
       if (!a) return;
       this.actual = null;
+      clearInterval(a.intervalo);
+      cancelAnimationFrame(a.raf);
       const t = this.ctx.currentTime;
       a.salida.gain.cancelScheduledValues(t);
       a.salida.gain.setValueAtTime(a.salida.gain.value, t);
       a.salida.gain.linearRampToValueAtTime(0, t + (suave ? 0.35 : 0.05));
-      setTimeout(() => { try { a.salida.disconnect(); } catch (e) {} }, 600);
-      clearTimeout(a.timer);
-      cancelAnimationFrame(a.raf);
+      setTimeout(() => { try { a.salida.disconnect(); } catch (e) {} }, 700);
       a.alTerminar && a.alTerminar(false);
     }
 
@@ -364,16 +364,33 @@
       return !!this.actual;
     }
 
+    // Retraso real hasta que el sonido sale por el parlante (Bluetooth puede sumar 0,2 s)
+    get latencia() {
+      if (!this.ctx) return 0;
+      return Math.min(0.4, (this.ctx.outputLatency || 0) + (this.ctx.baseLatency || 0));
+    }
+
+    _sesionMedios(titulo) {
+      try {
+        if ('mediaSession' in navigator && window.MediaMetadata) {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: titulo, artist: 'Novena de Aguinaldos' });
+          navigator.mediaSession.setActionHandler('pause', () => this.detener());
+          navigator.mediaSession.setActionHandler('stop', () => this.detener());
+        }
+      } catch (e) {}
+    }
+
     /**
-     * cancion: { bpm, compas, estilo, lineas:[{texto, n:[[nota,dur,silaba?],...]}], acordes:[[nombre,dur],...], cascabeles }
+     * cancion: { bpm, compas, estilo, lineas:[{t, n:[[nota,dur,silaba?],...]}], acordes:[[nombre,dur],...], cascabeles }
      * opciones: { alSilaba(lineaIdx, notaIdx), alLinea(lineaIdx), alTerminar(completo) }
+     * Las notas se programan poco a poco (unos segundos por delante) para no
+     * saturar celulares lentos: así el sonido no se entrecorta.
      */
     tocar(cancion, opciones = {}) {
       if (!this.iniciar()) return Promise.resolve(false);
       this.detener(false);
       const ctx = this.ctx;
       const spb = 60 / cancion.bpm;
-      const t0 = ctx.currentTime + 0.15;
 
       const salida = ctx.createGain();
       salida.gain.value = 1;
@@ -390,18 +407,22 @@
       conv.connect(convG).connect(salida);
       const bus = { seco, humedo };
 
-      // ----- melodía + línea de tiempo para el karaoke -----
+      // ----- tareas (tiempo relativo en segundos + acción) -----
+      const tareas = [];
+      const tarea = (t, f) => tareas.push({ t, f });
       const eventos = [];
       let beat = 0;
       cancion.lineas.forEach((linea, li) => {
         let primera = true;
         linea.n.forEach(([nota, dur], ni) => {
           if (nota !== 'R') {
-            const t = t0 + beat * spb;
+            const t = beat * spb;
             const midi = midiDe(nota) + (cancion.transponer || 0);
             const d = dur * spb;
-            this.voz(bus, midi, t, d * 0.97, cancion.velVoz || 1);
-            this.celesta(bus, midi + 12, t, 0.9);
+            tarea(t, (T) => {
+              this.voz(bus, midi, T, d * 0.97, cancion.velVoz || 1);
+              this.celesta(bus, midi + 12, T, 0.9);
+            });
             eventos.push({ t, li, ni, nueva: primera });
             primera = false;
           }
@@ -410,46 +431,51 @@
       });
       const totalBeats = beat;
 
-      // ----- acompañamiento -----
       const compas = cancion.compas;
       let pos = 0;
       cancion.acordes.forEach(([nombre, dur]) => {
         const ac = acorde(nombre);
-        const tA = t0 + pos * spb;
-        this.colchon(bus, ac.voces, tA, dur * spb);
+        tarea(pos * spb, (T) => this.colchon(bus, ac.voces, T, dur * spb));
         for (let b = 0; b < dur; b++) {
           const k = (pos + b) % compas;
-          const t = t0 + (pos + b) * spb;
+          const t = (pos + b) * spb;
           if (cancion.estilo === 'vals') {
-            if (k === 0) this.bajo(bus, ac.bajo, t, spb * 1.6, 1);
-            else this.rasgueo(bus, ac.voces, t, k === 1 ? 0.95 : 0.8, spb * 1.1);
-            this.maraca(bus, t, k === 0 ? 1 : 0.6);
-            this.maraca(bus, t + spb / 2, 0.35);
+            tarea(t, (T) => {
+              if (k === 0) this.bajo(bus, ac.bajo, T, spb * 1.6, 1);
+              else this.rasgueo(bus, ac.voces, T, k === 1 ? 0.95 : 0.8, spb * 1.1);
+              this.maraca(bus, T, k === 0 ? 1 : 0.6);
+              this.maraca(bus, T + spb / 2, 0.35);
+            });
           } else if (cancion.estilo === 'seisocho') {
             const pat = [null, ac.voces[0], ac.voces[1], ac.voces[2], ac.voces[1], ac.voces[0] + 12];
-            if (k === 0) this.bajo(bus, ac.bajo, t, spb * 5, 0.9);
-            if (k === 3) this.bajo(bus, ac.bajo + 7, t, spb * 2.5, 0.5);
-            if (pat[k] != null) this.pulsar(bus, pat[k], t, 0.6, spb * 3.5);
+            tarea(t, (T) => {
+              if (k === 0) this.bajo(bus, ac.bajo, T, spb * 5, 0.9);
+              if (k === 3) this.bajo(bus, ac.bajo + 7, T, spb * 2.5, 0.5);
+              if (pat[k] != null) this.pulsar(bus, pat[k], T, 0.6, spb * 3.5);
+            });
           } else {
-            // marcha 4/4
-            if (k === 0) this.bajo(bus, ac.bajo, t, spb * 1.4, 1);
-            else if (k === 2) this.bajo(bus, ac.bajo + 7, t, spb * 1.4, 0.8);
-            else this.rasgueo(bus, ac.voces, t, 0.8, spb * 0.7);
-            if (cancion.cascabeles) {
-              this.cascabel(bus, t, k % 2 === 0 ? 1 : 0.7);
-              this.cascabel(bus, t + spb / 2, 0.45);
-            } else {
-              this.maraca(bus, t, 0.8);
-              this.maraca(bus, t + spb / 2, 0.4);
-            }
+            tarea(t, (T) => {
+              if (k === 0) this.bajo(bus, ac.bajo, T, spb * 1.4, 1);
+              else if (k === 2) this.bajo(bus, ac.bajo + 7, T, spb * 1.4, 0.8);
+              else this.rasgueo(bus, ac.voces, T, 0.8, spb * 0.7);
+              if (cancion.cascabeles) {
+                this.cascabel(bus, T, k % 2 === 0 ? 1 : 0.7);
+                this.cascabel(bus, T + spb / 2, 0.45);
+              } else {
+                this.maraca(bus, T, 0.8);
+                this.maraca(bus, T + spb / 2, 0.4);
+              }
+            });
           }
         }
         pos += dur;
       });
-
+      tareas.sort((x, y) => x.t - y.t);
       const duracion = Math.max(totalBeats, pos) * spb;
+      this._sesionMedios(cancion.titulo || 'Novena de Aguinaldos');
 
       return new Promise((resolver) => {
+        const t0 = ctx.currentTime + 0.12;
         const rep = {
           salida,
           alTerminar: (completo) => {
@@ -458,25 +484,41 @@
           },
         };
         this.actual = rep;
-        let idx = 0;
-        const tic = () => {
+        let iTarea = 0;
+        let iEvento = 0;
+
+        // programador: siempre 2 s por delante del sonido
+        const programar = () => {
           if (this.actual !== rep) return;
           const ahora = ctx.currentTime;
-          while (idx < eventos.length && eventos[idx].t <= ahora + 0.03) {
-            const ev = eventos[idx++];
+          while (iTarea < tareas.length && t0 + tareas[iTarea].t < ahora + 2) {
+            const tt = tareas[iTarea++];
+            tt.f(Math.max(t0 + tt.t, ahora + 0.01));
+          }
+          // final: se mide con el reloj del audio (no con el del sistema)
+          if (iTarea >= tareas.length && ahora >= t0 + duracion + 0.9) {
+            this.actual = null;
+            clearInterval(rep.intervalo);
+            cancelAnimationFrame(rep.raf);
+            setTimeout(() => { try { salida.disconnect(); } catch (e) {} }, 3000);
+            rep.alTerminar(true);
+          }
+        };
+        programar();
+        rep.intervalo = setInterval(programar, 60);
+
+        // karaoke sincronizado con lo que realmente se escucha
+        const tic = () => {
+          if (this.actual !== rep) return;
+          const ahora = ctx.currentTime - this.latencia;
+          while (iEvento < eventos.length && t0 + eventos[iEvento].t <= ahora + 0.03) {
+            const ev = eventos[iEvento++];
             if (ev.nueva && opciones.alLinea) opciones.alLinea(ev.li);
             if (opciones.alSilaba) opciones.alSilaba(ev.li, ev.ni);
           }
           rep.raf = requestAnimationFrame(tic);
         };
         rep.raf = requestAnimationFrame(tic);
-        rep.timer = setTimeout(() => {
-          if (this.actual !== rep) return;
-          this.actual = null;
-          cancelAnimationFrame(rep.raf);
-          setTimeout(() => { try { salida.disconnect(); } catch (e) {} }, 3000);
-          rep.alTerminar(true);
-        }, (t0 - ctx.currentTime + duracion + 0.9) * 1000);
       });
     }
 

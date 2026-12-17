@@ -223,7 +223,7 @@ details.oracion-base p { font-size: 1rem; margin: .5rem 0 0; }
 /* Gozos */
 .gozo { text-align: center; }
 .gozo .gozo-num { display: inline-block; font-weight: 800; font-size: .8rem; letter-spacing: .2em; color: #fff; background: var(--rojo); padding: .15rem .8rem; border-radius: 999px; margin-bottom: .6rem; }
-.gozo p.verso { font-size: 1.2rem; line-height: 1.75; margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 1.45rem; }
+.gozo p.verso { line-height: 1.6; margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 1.45rem; }
 .gozo.leyendo { box-shadow: 0 0 0 4px var(--oro), var(--sombra); }
 
 .estribillo {
