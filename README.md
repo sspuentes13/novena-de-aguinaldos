@@ -47,7 +47,7 @@ Las oraciones de siempre, las nueve consideraciones, los gozos con el estribillo
 - **Desde el celular:** dupliquen la pantalla (AirPlay en iPhone, «Enviar pantalla» en Android).
 - También se puede abrir directo en modo televisor: `https://sspuentes13.github.io/novena-de-aguinaldos/?tv=1`
 
-> **¿En iPhone no suena?** Revisen que la pestaña de Safari no esté silenciada (menú «aA» → «Activar sonido de esta pestaña»). Si aparece «Toque el video para que empiece a cantar», basta tocarlo una vez.
+> **¿En iPhone no suena?** Revisen que la pestaña de Safari no esté silenciada (menú «aA» → «Activar sonido de esta pestaña»). Si aparece «¿No empieza? Toque el video», basta tocarlo una vez. Algunos videos oficiales de YouTube pueden mostrar un anuncio corto antes de empezar; se puede saltar.
 
 ## Créditos y recursos
 
