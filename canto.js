@@ -71,6 +71,8 @@
       this._actual = null;
       clearTimeout(a.vigilante);
       clearTimeout(a.limite);
+      clearInterval(a.reloj);
+      if (a.fin != null) { try { this.player.pauseVideo(); } catch (e) {} }
       this.ocultar();
       a.resolver(completo ? 'completo' : error ? 'error' : 'detenido');
     }
@@ -92,21 +94,37 @@
     /**
      * Reproduce un video. Debe llamarse dentro del toque del usuario la
      * primera vez (exigencia de iPhone/Android).
+     * Con `inicio` y `fin` (segundos) suena solo ese fragmento, con un
+     * desvanecido suave al final. `alProgreso(0..1)` informa el avance.
      * Resuelve: 'completo' | 'detenido' | 'error'
      */
-    reproducir(id, titulo, { inicio = 0 } = {}) {
+    reproducir(id, titulo, { inicio = 0, fin = null, alProgreso = null } = {}) {
       this.detener();
       return new Promise((resolver) => {
         if (!this.listo) { resolver('error'); return; }
-        const a = { resolver, id, empezo: false };
+        const a = { resolver, id, empezo: false, fin };
         this._actual = a;
         this.mostrar(titulo);
         try {
           this.player.unMute();
           this.player.setVolume(100);
-          this.player.loadVideoById({ videoId: id, startSeconds: inicio });
+          const carga = { videoId: id, startSeconds: inicio };
+          if (fin != null) carga.endSeconds = fin + 0.4;
+          this.player.loadVideoById(carga);
           this.player.playVideo();
         } catch (e) { this._terminar(false, true); return; }
+        // Vigila el tiempo: avance, desvanecido y corte exacto del fragmento
+        const DESVANECER = 1.2;
+        a.reloj = setInterval(() => {
+          if (this._actual !== a || !a.empezo) return;
+          let t = 0, total = fin;
+          try { t = this.player.getCurrentTime(); if (total == null) total = this.player.getDuration(); } catch (e) { return; }
+          if (alProgreso && total > inicio) alProgreso(Math.min(1, Math.max(0, (t - inicio) / (total - inicio))));
+          if (fin == null) return;
+          const resta = fin - t;
+          if (resta <= 0) { this._terminar(true); return; }
+          try { this.player.setVolume(resta < DESVANECER ? Math.round(100 * resta / DESVANECER) : 100); } catch (e) {}
+        }, 120);
         // Si el navegador bloqueó el inicio automático, se pide tocar el video
         a.vigilante = setTimeout(() => {
           if (this._actual === a && !a.empezo) this.caja.classList.add('tocar-aqui');

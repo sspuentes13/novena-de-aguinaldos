@@ -1,8 +1,8 @@
 /* Novena de Aguinaldos — funciona sin internet.
    Estrategia "red primero": siempre intenta la versión más nueva y,
    si no hay señal, usa la copia guardada. */
-const CACHE = 'novena-v8';
-const ARCHIVOS = ['./', 'index.html', 'estilos.css?v=8', 'textos.js?v=8', 'musica.js?v=8', 'app.js?v=8', 'canto.js?v=8', 'manifest.webmanifest', 'icono-192.png', 'icono-180.png'];
+const CACHE = 'novena-v9';
+const ARCHIVOS = ['./', 'index.html', 'estilos.css?v=9', 'textos.js?v=9', 'musica.js?v=9', 'app.js?v=9', 'canto.js?v=9', 'manifest.webmanifest', 'icono-192.png', 'icono-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

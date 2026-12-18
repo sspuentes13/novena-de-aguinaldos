@@ -17,6 +17,7 @@
     if (html != null) e.innerHTML = html;
     return e;
   };
+  const ico = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const guardar = (k, v) => { try { localStorage.setItem('novena.' + k, JSON.stringify(v)); } catch (e) {} };
   const leer = (k, d) => { try { const v = localStorage.getItem('novena.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 
@@ -37,27 +38,29 @@
   };
   /* Formas de cantar el estribillo después de cada gozo */
   const LETRA_DULCE = ['Dulce Jesús mío,', 'mi Niño adorado,', '¡ven a nuestras almas!', '¡Ven, no tardes tanto!'];
-  const LETRA_VEN = ['¡Ven, ven, ven,', 'ven a nuestras almas!', '¡Jesús, ven, ven, ven,', 'ven, no tardes tanto!'];
+  const LETRA_VEN = ['¡Ven, ven, ven, ven a nuestras almas!', '¡Ven, ven, ven, ven a nuestras almas!', '¡No tardes tanto, no tardes tanto!'];
+  // `inicio` y `fin` (segundos) recortan solo el pedacito cantado del estribillo,
+  // medidos con los subtítulos de cada video.
   const OPCIONES_CANTO = [
-    { id: 'dulce', tipo: 'yt', video: 'Ncs5Mwthmvo', nombre: '«Dulce Jesús mío» cantado', letra: LETRA_DULCE },
-    { id: 'venven', tipo: 'yt', video: '3QRCOx0nUcs', nombre: '«Ven, ven, ven» cantado', letra: LETRA_VEN },
-    { id: 'familia', tipo: 'familia', nombre: 'Nuestra propia voz (grabada aquí)', letra: LETRA_DULCE },
-    { id: 'instrumental', tipo: 'instrumental', nombre: 'Solo música, sin voz (funciona sin internet)', letra: LETRA_DULCE },
+    { id: 'dulce', tipo: 'yt', video: 'tReJt39fJMQ', inicio: 0, fin: 10.4, nombre: '«Dulce Jesús mío» cantado', detalle: 'Voz real, una sola vez, unos 10 segundos', letra: LETRA_DULCE },
+    { id: 'venven', tipo: 'yt', video: '3QRCOx0nUcs', inicio: 1, fin: 15.3, nombre: '«Ven, ven, ven» cantado', detalle: 'Coro de Fuentes Kids, unos 14 segundos', letra: LETRA_VEN },
+    { id: 'familia', tipo: 'familia', nombre: 'Con nuestra propia voz', detalle: 'Graben una vez a la familia y se repite en cada gozo', letra: LETRA_DULCE },
+    { id: 'instrumental', tipo: 'instrumental', nombre: 'Solo música, sin voz', detalle: 'Funciona sin internet', letra: LETRA_DULCE },
   ];
 
   /* Villancicos cantados (versiones oficiales de Discos Fuentes / Fuentes Kids) */
   const VILLANCICOS = [
-    { titulo: 'Dulce Jesús mío', sub: 'Los Niños Cantores de Navidad', video: 'FedA9fdjwy4', ico: '⭐' },
-    { titulo: 'Tutaina', sub: 'Los Niños Cantores de Navidad', video: '0LkaKKh1RCg', ico: '🎶' },
-    { titulo: 'Los peces en el río', sub: 'Los Niños Cantores de Navidad', video: 'goZ6wIKE58Q', ico: '🐟' },
-    { titulo: 'Campana sobre campana', sub: 'Los Niños Cantores de Navidad', video: 'HefqDlURayo', ico: '🔔' },
-    { titulo: 'A la nanita nana', sub: 'Los Niños Cantores de Navidad', video: 'U00-74vbcBI', ico: '🌙' },
-    { titulo: 'Antón tiruliruliru', sub: 'Los Niños Cantores de Navidad', video: '9GJNw4hXNhk', ico: '🥁' },
-    { titulo: 'Mi burrito sabanero', sub: 'Los Niños Cantores de Navidad', video: 'Hn-bxxoAvc4', ico: '🫏' },
-    { titulo: 'El tamborilero', sub: 'Fuentes Kids', video: '4J86shEjqQU', ico: '🥁' },
-    { titulo: 'Noche de paz', sub: 'Fuentes Kids', video: 'eEKd8rM0qf0', ico: '✨' },
-    { titulo: 'Pastores venid', sub: 'Fuentes Kids', video: 'yMPhoFLNNhE', ico: '🐑' },
-    { titulo: 'Ven a nuestras almas (Ven, ven, ven)', sub: 'Fuentes Kids', video: '3QRCOx0nUcs', ico: '🙏' },
+    { titulo: 'Dulce Jesús mío', sub: 'Los Niños Cantores de Navidad', video: 'FedA9fdjwy4', dur: '2:34' },
+    { titulo: 'Tutaina', sub: 'Los Niños Cantores de Navidad', video: '0LkaKKh1RCg', dur: '2:55' },
+    { titulo: 'Los peces en el río', sub: 'Los Niños Cantores de Navidad', video: 'goZ6wIKE58Q', dur: '2:13' },
+    { titulo: 'Campana sobre campana', sub: 'Los Niños Cantores de Navidad', video: 'HefqDlURayo', dur: '2:44' },
+    { titulo: 'A la nanita nana', sub: 'Los Niños Cantores de Navidad', video: 'U00-74vbcBI', dur: '2:44' },
+    { titulo: 'Antón tiruliruliru', sub: 'Los Niños Cantores de Navidad', video: '9GJNw4hXNhk', dur: '1:52' },
+    { titulo: 'Mi burrito sabanero', sub: 'Los Niños Cantores de Navidad', video: 'Hn-bxxoAvc4', dur: '3:10' },
+    { titulo: 'El tamborilero', sub: 'Fuentes Kids', video: '4J86shEjqQU', dur: '2:37' },
+    { titulo: 'Noche de paz', sub: 'Fuentes Kids', video: 'eEKd8rM0qf0', dur: '3:12' },
+    { titulo: 'Pastores, venid', sub: 'Fuentes Kids', video: 'yMPhoFLNNhE', dur: '1:40' },
+    { titulo: 'Ven a nuestras almas', sub: 'Fuentes Kids', video: '3QRCOx0nUcs', dur: '0:22' },
   ];
 
   /* ---------------- Estado ---------------- */
@@ -112,7 +115,7 @@
   let botonLeyendo = null;
   function pararLectura() {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
-    if (botonLeyendo) { botonLeyendo.classList.remove('leyendo'); botonLeyendo.textContent = '🔊 Leer en voz alta'; botonLeyendo = null; }
+    if (botonLeyendo) { botonLeyendo.classList.remove('leyendo'); botonLeyendo.innerHTML = ico('voz') + ' Leer en voz alta'; botonLeyendo = null; }
   }
   function leerEnVoz(texto, boton) {
     if (!('speechSynthesis' in window)) { alert('Su navegador no permite lectura en voz alta.'); return; }
@@ -133,10 +136,10 @@
     });
     botonLeyendo = boton;
     boton.classList.add('leyendo');
-    boton.textContent = '⏸ Detener lectura';
+    boton.innerHTML = ico('stop') + ' Detener lectura';
   }
   function botonLeer(obtenerTexto) {
-    const b = el('button', { class: 'btn', type: 'button' }, '🔊 Leer en voz alta');
+    const b = el('button', { class: 'btn', type: 'button' }, ico('voz') + ' Leer en voz alta');
     b.addEventListener('click', () => leerEnVoz(obtenerTexto(), b));
     return b;
   }
@@ -154,7 +157,7 @@
         const hecha = c.classList.contains('hecha') && !(fila.children[i] && fila.children[i].classList.contains('hecha'));
         Array.from(fila.children).forEach((x, j) => x.classList.toggle('hecha', hecha ? j < i - 1 : j < i));
         const n = $$('.cuenta.hecha', fila).length;
-        ok.textContent = n === cantidad ? '✓ ¡Completado!' : '';
+        ok.innerHTML = n === cantidad ? ico('check') + ' ¡Listo!' : '';
         if (n === cantidad && estado.sonido) M.campanita();
       });
       fila.appendChild(c);
@@ -214,56 +217,82 @@
 
   /* ---------------- Estribillo de los gozos ---------------- */
   let estribilloActivo = null;
-  function letraEstribillo(caja) {
-    const op = opcionCanto();
-    const viejo = $('.karaoke', caja);
-    // la versión instrumental conserva la letra sílaba por sílaba
-    const nuevo = op.tipo === 'instrumental' ? crearKaraoke(CANCIONES.dulce) : el('div', { class: 'karaoke' }, op.letra.map((l) => `<div class="k-linea">${l}</div>`).join(''));
-    if (viejo) viejo.replaceWith(nuevo); else caja.prepend(nuevo);
-  }
+  const TXT_CANTAR = () => ico('play') + ' Cantar';
   function crearEstribillo(indice) {
     const caja = el('div', { class: 'estribillo revelar', 'data-estribillo': indice });
+    caja.appendChild(el('div', { class: 'estribillo-cab' }, '<span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Todos cantan'));
     letraEstribillo(caja);
-    const b = el('button', { class: 'btn', type: 'button' }, '🎵 Cantar');
+    const b = el('button', { class: 'btn btn-cantar', type: 'button' }, TXT_CANTAR());
     b.addEventListener('click', () => {
       if (estribilloActivo === caja && algoSonando()) { detenerTodo(); return; }
       activarSonido();
       cantarEstribillo(caja);
     });
     caja.appendChild(b);
+    caja.appendChild(el('div', { class: 'avance', 'aria-hidden': 'true' }, '<span></span>'));
     return caja;
   }
+  function letraEstribillo(caja) {
+    const op = opcionCanto();
+    const viejo = $('.karaoke', caja);
+    // la versión instrumental conserva la letra sílaba por sílaba
+    const nuevo = op.tipo === 'instrumental' ? crearKaraoke(CANCIONES.dulce) : el('div', { class: 'karaoke' }, op.letra.map((l) => `<div class="k-linea">${l}</div>`).join(''));
+    if (viejo) viejo.replaceWith(nuevo); else caja.appendChild(nuevo);
+  }
+  // En celulares el reproductor tapa la parte de abajo: se sube la tarjeta para que la letra se vea
+  function mostrarSobreReproductor(caja) {
+    setTimeout(() => {
+      const rf = $('#reproductor-flotante');
+      if (!rf.classList.contains('visible')) return;
+      const r = caja.getBoundingClientRect();
+      const rp = rf.getBoundingClientRect(); // left/right son finales; la altura se calcula sin la animación
+      const tapa = rp.left < r.right && rp.right > r.left;
+      if (!tapa) return;
+      const arriba = innerHeight - (parseFloat(getComputedStyle(rf).bottom) || 0) - rf.offsetHeight;
+      const limite = arriba - 12;
+      if (r.bottom <= limite) return;
+      const tope = $('#barra').getBoundingClientRect().bottom + 8;
+      const mover = Math.min(r.bottom - limite, r.top - tope);
+      if (mover > 4) window.scrollBy({ top: mover, behavior: 'smooth' });
+    }, 120);
+  }
   async function cantarEstribillo(caja) {
-    const b = $('button', caja);
+    const b = $('.btn-cantar', caja);
     const k = $('.karaoke', caja);
+    const barra = $('.avance span', caja);
     if (estribilloActivo && estribilloActivo !== caja) {
       estribilloActivo.classList.remove('sonando');
-      $('button', estribilloActivo).textContent = '🎵 Cantar';
+      $('.btn-cantar', estribilloActivo).innerHTML = TXT_CANTAR();
     }
     detenerTodo();
     pararLectura();
     estribilloActivo = caja;
     caja.dataset.cantado = '1';
     caja.classList.add('sonando');
-    b.textContent = '⏹ Detener';
+    b.innerHTML = ico('stop') + ' Detener';
+    barra.style.width = '0';
     $$('.k-linea', k).forEach((x) => x.classList.add('activa'));
 
     const op = opcionCanto();
     let r;
     if (op.tipo === 'yt' && C.yt.listo) {
-      r = await C.yt.reproducir(op.video, 'Estribillo · ' + op.nombre);
-      if (r === 'error') avisar('No se pudo cargar la versión cantada (¿sin internet?). Use «Solo música» mientras tanto.');
+      const promesa = C.yt.reproducir(op.video, 'Estribillo · ' + op.nombre, {
+        inicio: op.inicio, fin: op.fin, alProgreso: (p) => { barra.style.width = (p * 100).toFixed(1) + '%'; },
+      });
+      mostrarSobreReproductor(caja);
+      r = await promesa;
+      if (r === 'error') avisar('No se pudo cargar la versión cantada (¿sin internet?). Mientras tanto, use «Solo música».');
     } else if (op.tipo === 'familia' && C.familia.existe) {
       r = await C.familia.reproducir();
     } else {
       if (op.tipo === 'yt') avisar('La versión cantada necesita internet. Sonará la versión instrumental.');
-      if (op.tipo === 'familia') avisar('Aún no han grabado su canto. Use el botón 🎤 Grabar.');
+      if (op.tipo === 'familia') avisar('Todavía no han grabado su canto. Usen el botón «Grabar nuestro canto».');
       r = (await tocarConKaraoke(CANCIONES.dulce, k)) ? 'completo' : 'detenido';
     }
     if (estribilloActivo === caja) estribilloActivo = null;
     caja.classList.remove('sonando');
     $$('.k-linea', k).forEach((x) => x.classList.remove('activa'));
-    b.textContent = '🎵 Cantar otra vez';
+    b.innerHTML = ico('play') + ' Cantar otra vez';
     return r === 'completo';
   }
 
@@ -274,7 +303,7 @@
     const grupo = el('div', { class: 'opciones-canto', role: 'radiogroup' });
     OPCIONES_CANTO.forEach((op) => {
       const lab = el('label', { class: 'opcion-canto' });
-      lab.innerHTML = `<input type="radio" name="canto" value="${op.id}"${op.id === estado.canto ? ' checked' : ''}> <span>${op.nombre}</span>`;
+      lab.innerHTML = `<input type="radio" name="canto" value="${op.id}"${op.id === estado.canto ? ' checked' : ''}><span>${op.nombre}</span><small>${op.detalle}</small>`;
       $('input', lab).addEventListener('change', () => {
         estado.canto = op.id;
         guardar('canto', op.id);
@@ -288,11 +317,11 @@
     caja.appendChild(grupo);
 
     const g = el('div', { class: 'grabar' });
-    g.innerHTML = `<p class="grabar-ayuda">Grabe una vez a su familia cantando «Dulce Jesús mío, mi Niño adorado…» y la página lo repetirá después de cada gozo. Queda guardado solo en este equipo.</p>
+    g.innerHTML = `<p class="grabar-ayuda">Graben una vez a la familia cantando «Dulce Jesús mío, mi Niño adorado…» y la página lo repetirá después de cada gozo. La grabación queda guardada solo en este equipo.</p>
       <div class="acciones">
-        <button class="btn lleno" type="button" data-a="grabar">🎤 Grabar nuestro canto</button>
-        <button class="btn" type="button" data-a="oir">▶ Escuchar</button>
-        <button class="btn" type="button" data-a="borrar">🗑 Borrar</button>
+        <button class="btn lleno" type="button" data-a="grabar">${ico('mic')} Grabar nuestro canto</button>
+        <button class="btn" type="button" data-a="oir">${ico('play')} Escuchar</button>
+        <button class="btn" type="button" data-a="borrar">${ico('borrar')} Borrar</button>
       </div>
       <div class="nivel" aria-hidden="true"><span></span></div>
       <p class="grabar-estado" aria-live="polite"></p>`;
@@ -305,17 +334,16 @@
       g.hidden = opcionCanto().tipo !== 'familia';
       bOir.hidden = bBorrar.hidden = !C.familia.existe;
       if (!C.familia.disponible) { bGrabar.disabled = true; est.textContent = 'Este navegador no permite grabar audio.'; }
-      else if (!C.familia.grabador) est.textContent = C.familia.existe ? '✓ Ya tienen un canto grabado.' : 'Todavía no hay canto grabado.';
+      else if (!C.familia.grabador) est.textContent = C.familia.existe ? 'Ya tienen un canto grabado.' : 'Todavía no hay ningún canto grabado.';
     }
-    caja._pintar = pintarGrabar;
     async function terminar() {
       clearInterval(reloj);
       const ok = await C.familia.terminarGrabacion();
-      bGrabar.textContent = '🎤 Grabar otra vez';
+      bGrabar.innerHTML = ico('mic') + ' Grabar otra vez';
       bGrabar.classList.remove('grabando');
       nivel.style.width = '0';
       pintarGrabar();
-      est.textContent = ok ? '✓ ¡Canto guardado! Sonará después de cada gozo.' : 'La grabación quedó vacía. Intente de nuevo.';
+      est.textContent = ok ? '¡Canto guardado! Sonará después de cada gozo.' : 'La grabación quedó vacía. Inténtenlo de nuevo.';
       if (ok) { estado.canto = 'familia'; guardar('canto', 'familia'); }
     }
     bGrabar.addEventListener('click', async () => {
@@ -324,16 +352,16 @@
       try {
         await C.familia.grabar((v) => { nivel.style.width = Math.min(100, v * 160) + '%'; });
       } catch (e) {
-        est.textContent = 'No se pudo usar el micrófono. Permita el acceso al micrófono para esta página e intente de nuevo.';
+        est.textContent = 'No se pudo usar el micrófono. Permitan el acceso al micrófono para esta página e inténtenlo de nuevo.';
         return;
       }
-      bGrabar.textContent = '⏹ Terminar grabación';
+      bGrabar.innerHTML = ico('stop') + ' Terminar grabación';
       bGrabar.classList.add('grabando');
       segundos = 0;
-      est.textContent = '🔴 Grabando… canten ahora. (0 s)';
+      est.textContent = 'Grabando… ¡canten ahora! (0 s)';
       reloj = setInterval(() => {
         segundos++;
-        est.textContent = `🔴 Grabando… canten ahora. (${segundos} s)`;
+        est.textContent = `Grabando… ¡canten ahora! (${segundos} s)`;
         if (segundos >= 45) terminar();
       }, 1000);
     });
@@ -351,8 +379,8 @@
   /* ---------------- Construcción de la novena ---------------- */
   const SECCIONES = [];
   function seccion(id, nombreCorto, num, titulo) {
-    const s = el('section', { class: 'seccion', id });
-    s.appendChild(el('h2', {}, `<span class="num">${num}</span>${titulo}`));
+    const s = el('section', { class: 'seccion', id, 'aria-labelledby': 'h-' + id });
+    s.appendChild(el('div', { class: 'seccion-cab' }, `<p class="paso">${num}</p><h2 id="h-${id}">${titulo}</h2>`));
     SECCIONES.push({ id, nombreCorto });
     return s;
   }
@@ -366,10 +394,10 @@
     {
       const s = seccion('inicio', 'Inicio', 'Para comenzar', 'Señal de la Cruz');
       const t = el('div', { class: 'tarjeta revelar' });
-      t.innerHTML = `<p class="indicacion">Todos de pie o de rodillas frente al pesebre.</p>
+      t.innerHTML = `<p class="indicacion">Nos reunimos frente al pesebre, de pie o de rodillas.</p>
         <p>${T.senal}</p>
         <h3>Acto de contrición</h3>
-        <p class="indicacion">Opcional: muchas familias lo rezan antes de empezar.</p>
+        <p class="indicacion">Es opcional: muchas familias lo rezan antes de empezar.</p>
         ${parrafos(T.contricion)}`;
       const acc = el('div', { class: 'acciones' });
       acc.appendChild(botonLeer(() => [T.senal, 'Acto de contrición.', ...T.contricion].join(' ')));
@@ -425,7 +453,7 @@
       t.innerHTML = parrafos(c.parrafos, 'capital');
       const acc = el('div', { class: 'acciones' });
       acc.appendChild(botonLeer(() => c.parrafos.map(textoPlano).join(' ')));
-      if (estado.dia < 9) acc.appendChild(el('button', { class: 'btn', type: 'button', onclick: () => cambiarDia(estado.dia + 1) }, 'Ver día siguiente →'));
+      if (estado.dia < 9) acc.appendChild(el('button', { class: 'btn', type: 'button', onclick: () => cambiarDia(estado.dia + 1) }, `Ver el día ${estado.dia + 1} ${ico('flecha')}`));
       t.appendChild(acc);
       s.appendChild(t);
       main.appendChild(s);
@@ -435,10 +463,10 @@
     {
       const s = seccion('gozos', 'Gozos', 'Paso 5', 'Gozos · Aspiraciones para la venida del Niño Dios');
       const intro = el('div', { class: 'tarjeta revelar' });
-      intro.innerHTML = `<p class="indicacion">Una persona lee cada gozo y todos responden cantando el estribillo. Con <b>🎵 Auto</b> activado, el canto suena solo al detenerse en cada estribillo.</p>`;
+      intro.innerHTML = `<p class="indicacion">Una persona lee cada gozo y todos responden cantando el estribillo. Con «Auto» encendido en la barra de arriba, el canto suena solo al llegar a cada estribillo.</p>`;
       intro.appendChild(panelCanto());
       const acc = el('div', { class: 'acciones' });
-      const bGuiado = el('button', { class: 'btn lleno', type: 'button', id: 'btn-guiado' }, '▶ Rezar los gozos de forma guiada');
+      const bGuiado = el('button', { class: 'btn lleno', type: 'button', id: 'btn-guiado' }, ico('play') + ' Rezar los gozos de forma guiada');
       bGuiado.addEventListener('click', () => (estado.guiado ? pararGuiado() : gozosGuiados()));
       acc.appendChild(bGuiado);
       intro.appendChild(acc);
@@ -447,7 +475,7 @@
       s.appendChild(crearEstribillo(0));
       T.gozos.forEach((g, i) => {
         const t = el('div', { class: 'tarjeta gozo revelar', 'data-gozo': i });
-        t.innerHTML = `<span class="gozo-num">${i === T.gozos.length - 1 ? 'GOZO FINAL' : 'GOZO ' + (i + 1)}</span>` + g.map((v) => `<p class="verso">${v}</p>`).join('');
+        t.innerHTML = `<span class="gozo-num">${i === T.gozos.length - 1 ? 'Gozo final' : 'Gozo ' + (i + 1)}</span>` + g.map((v) => `<p class="verso">${v}</p>`).join('');
         s.appendChild(t);
         s.appendChild(crearEstribillo(i + 1));
       });
@@ -462,12 +490,12 @@
       t.appendChild(cuentas('Padrenuestro, Avemaría y Gloria', 3, [['Padrenuestro', T.padreNuestro], ['Avemaría', T.aveMaria], ['Gloria', T.gloria]]));
       const acc = el('div', { class: 'acciones' });
       acc.appendChild(botonLeer(() => T.oracionNinoJesus.map(textoPlano).join(' ')));
-      const bRezado = el('button', { class: 'btn oro', type: 'button' }, `✓ Terminamos el día ${estado.dia}`);
+      const bRezado = el('button', { class: 'btn oro', type: 'button' }, `${ico('check')} Terminamos el día ${estado.dia}`);
       bRezado.addEventListener('click', () => {
         if (!estado.rezados.includes(estado.dia)) estado.rezados.push(estado.dia);
         guardar('rezados', estado.rezados);
         pintarVelas();
-        bRezado.textContent = '✓ ¡Día rezado! Ahora, ¡a cantar villancicos!';
+        bRezado.innerHTML = ico('check') + ' ¡Día rezado! Ahora, a cantar villancicos';
         if (estado.sonido) M.campanita();
         setTimeout(() => $('#villancicos').scrollIntoView({ behavior: 'smooth' }), 900);
       });
@@ -481,11 +509,13 @@
     {
       const s = seccion('villancicos', 'Villancicos', 'Para terminar', 'Villancicos');
       const rep = el('div', { class: 'reproductor revelar' });
-      const escenario = el('div', { class: 'escenario' }, '<div class="vacio">Toque un villancico para escucharlo cantado y cantar en familia 🎶</div>');
+      const VACIO = '<div class="vacio">Escojan un villancico para cantarlo en familia, o tóquenlos todos seguidos.</div>';
+      const escenario = el('div', { class: 'escenario' }, VACIO);
       rep.appendChild(escenario);
       const lista = el('div', { class: 'lista-villancicos' });
       const botones = [];
       let enLista = false;
+      let turnoVillancico = 0;
 
       function marcar(i) {
         botones.forEach((b, j) => b.classList.toggle('sonando', j === i));
@@ -498,15 +528,20 @@
         }
         detenerTodo();
         pararLectura();
-        escenario.innerHTML = `<div><div class="k-titulo">Sonando ahora</div><div class="k-linea activa">${v.ico} ${v.titulo}</div><div class="vacio">${v.sub}</div></div>`;
+        escenario.innerHTML = `<div><div class="k-titulo"><span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Sonando ahora</div><div class="ahora">${v.titulo}</div><div class="vacio">${v.sub}</div></div>`;
         marcar(i);
+        const turno = ++turnoVillancico;
         const r = await C.yt.reproducir(v.video, v.titulo);
-        marcar(-1);
+        // si mientras tanto se escogió otro villancico, ese manda en la pantalla
+        if (turno === turnoVillancico) {
+          marcar(-1);
+          if (!enLista) escenario.innerHTML = VACIO;
+        }
         return r;
       }
 
       VILLANCICOS.forEach((v, i) => {
-        const b = el('button', { class: 'villancico', type: 'button' }, `<span class="ico">${v.ico}</span><span>${v.titulo}<small>${v.sub}</small></span>`);
+        const b = el('button', { class: 'villancico', type: 'button' }, `<span class="num">${String(i + 1).padStart(2, '0')}</span><span>${v.titulo}<small>${v.sub}</small></span><span class="dur">${v.dur}</span>`);
         b.addEventListener('click', () => {
           enLista = false;
           if (b.classList.contains('sonando')) { detenerTodo(); return; }
@@ -518,7 +553,7 @@
       rep.appendChild(lista);
 
       const fila = el('div', { class: 'fila-botones' });
-      const bTodos = el('button', { class: 'btn oro', type: 'button' }, '▶ Tocar todos seguidos');
+      const bTodos = el('button', { class: 'btn oro', type: 'button' }, ico('play') + ' Tocar todos seguidos');
       bTodos.addEventListener('click', async () => {
         enLista = true;
         for (let i = 0; i < VILLANCICOS.length && enLista; i++) {
@@ -526,8 +561,9 @@
           if (r !== 'completo') break;
         }
         enLista = false;
+        if (!C.yt.sonando) { marcar(-1); escenario.innerHTML = VACIO; }
       });
-      const bParar = el('button', { class: 'btn', type: 'button' }, '⏹ Detener');
+      const bParar = el('button', { class: 'btn', type: 'button' }, ico('stop') + ' Detener');
       bParar.addEventListener('click', () => { enLista = false; detenerTodo(); });
       fila.appendChild(bTodos);
       fila.appendChild(bParar);
@@ -535,9 +571,11 @@
       s.appendChild(rep);
 
       const fin = el('div', { class: 'tarjeta fin revelar' });
-      fin.innerHTML = `<p>${T.senalFinal}</p>`;
-      if (estado.dia < 9) fin.appendChild(el('button', { class: 'btn lleno', type: 'button', onclick: () => cambiarDia(estado.dia + 1) }, `Ir al día ${estado.dia + 1} →`));
-      fin.appendChild(el('button', { class: 'btn', type: 'button', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, '↑ Volver arriba'));
+      fin.innerHTML = `<p class="bendicion">${T.senalFinal}</p>`;
+      const accFin = el('div', { class: 'acciones' });
+      if (estado.dia < 9) accFin.appendChild(el('button', { class: 'btn lleno', type: 'button', onclick: () => cambiarDia(estado.dia + 1) }, `Ir al día ${estado.dia + 1} ${ico('flecha')}`));
+      accFin.appendChild(el('button', { class: 'btn', type: 'button', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, ico('arriba') + ' Volver arriba'));
+      fin.appendChild(accFin);
       s.appendChild(fin);
       main.appendChild(s);
     }
@@ -552,7 +590,7 @@
     activarSonido();
     estado.guiado = true;
     const b = $('#btn-guiado');
-    b.textContent = '⏹ Detener modo guiado';
+    b.innerHTML = ico('stop') + ' Detener el modo guiado';
     const estribillos = $$('.estribillo');
     const gozos = $$('.gozo');
     try {
@@ -586,14 +624,14 @@
     estado.guiado = false;
     $$('.gozo.leyendo').forEach((g) => g.classList.remove('leyendo'));
     const b = $('#btn-guiado');
-    if (b) b.textContent = '▶ Rezar los gozos de forma guiada';
+    if (b) b.innerHTML = ico('play') + ' Rezar los gozos de forma guiada';
     if (detenerMusica && fueGuiado && algoSonando()) detenerTodo();
   }
 
   /* ---------------- Observadores (scroll) ---------------- */
-  let obsRevelar, obsEstribillo, obsSecciones;
+  let obsRevelar, obsEstribillo;
   function observar() {
-    [obsRevelar, obsEstribillo, obsSecciones].forEach((o) => o && o.disconnect());
+    [obsRevelar, obsEstribillo].forEach((o) => o && o.disconnect());
     obsRevelar = new IntersectionObserver((ents) => {
       ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); obsRevelar.unobserve(e.target); } });
     }, { threshold: 0.08 });
@@ -614,28 +652,47 @@
       });
     }, { threshold: [0, 0.6] });
     $$('.estribillo').forEach((x) => obsEstribillo.observe(x));
+    seccionActiva();
+  }
 
-    obsSecciones = new IntersectionObserver((ents) => {
-      ents.forEach((e) => {
-        if (e.isIntersecting) $$('#barra-nav a').forEach((a) => a.classList.toggle('activa', a.getAttribute('href') === '#' + e.target.id));
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    $$('.seccion').forEach((x) => obsSecciones.observe(x));
+  /* Sección activa del menú: la última cuyo comienzo ya pasó por debajo de la barra.
+     (Funciona bien con secciones largas, como los gozos.) */
+  let activaPrevia = null;
+  function seccionActiva() {
+    const linea = $('#barra').getBoundingClientRect().bottom + innerHeight * 0.3;
+    let actual = null;
+    for (const { id } of SECCIONES) {
+      const s = document.getElementById(id);
+      if (s && s.getBoundingClientRect().top <= linea) actual = id;
+    }
+    if (actual === activaPrevia) return;
+    activaPrevia = actual;
+    const nav = $('#barra-nav');
+    let enlace = null;
+    $$('a', nav).forEach((a) => {
+      const si = a.getAttribute('href') === '#' + actual;
+      a.classList.toggle('activa', si);
+      if (si) { a.setAttribute('aria-current', 'step'); enlace = a; } else a.removeAttribute('aria-current');
+    });
+    // lleva el paso activo a la vista dentro del menú (sin mover la página)
+    if (enlace) nav.scrollTo({ left: enlace.offsetLeft - nav.offsetLeft - nav.clientWidth / 2 + enlace.offsetWidth / 2, behavior: 'smooth' });
   }
 
   /* ---------------- Navegación y días ---------------- */
   function pintarNav() {
     const nav = $('#barra-nav');
     nav.innerHTML = '';
-    SECCIONES.forEach(({ id, nombreCorto }) => nav.appendChild(el('a', { href: '#' + id }, nombreCorto)));
-    $('#barra-dia').textContent = `Día ${estado.dia} ▾`;
+    activaPrevia = null;
+    SECCIONES.forEach(({ id, nombreCorto }, i) => nav.appendChild(el('a', { href: '#' + id }, `<b>${i + 1}</b>${nombreCorto}`)));
+    $('#barra-dia span').textContent = `Día ${estado.dia}`;
+    $('#btn-empezar-dia span').textContent = `Empezar a rezar el día ${estado.dia}`;
   }
 
   function pintarVelas() {
     const c = $('#velas');
     c.innerHTML = '';
     for (let d = 1; d <= 9; d++) {
-      const b = el('button', { class: 'vela', type: 'button', 'aria-pressed': String(d === estado.dia) }, `Día ${d}<small>${15 + d} dic</small>`);
+      const b = el('button', { class: 'vela', type: 'button', 'aria-pressed': String(d === estado.dia), 'aria-label': `Día ${d}, ${15 + d} de diciembre${estado.rezados.includes(d) ? ', ya rezado' : ''}` }, `Día ${d}<small>${15 + d} dic.</small>`);
       if (d === estado.dia) b.classList.add('activa');
       if (estado.rezados.includes(d)) b.classList.add('rezada');
       b.addEventListener('click', () => cambiarDia(d));
@@ -679,12 +736,30 @@
     const h = document.documentElement;
     const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
     $('#progreso').style.width = (p * 100).toFixed(1) + '%';
+    if (!marcoNav) marcoNav = requestAnimationFrame(() => { marcoNav = 0; seccionActiva(); });
   }, { passive: true });
+  let marcoNav = 0;
 
   // bienvenida
   const bv = $('#bienvenida');
   const aviso = $('#aviso-sonido');
-  $('#bv-dia').textContent = `Hoy: Día ${estado.dia} · ${T.consideraciones[estado.dia - 1].fecha}`;
+  // Saludo cercano según la hora, y cuántas noches faltan
+  {
+    const h = hoy.getHours();
+    const saludo = h < 12 ? 'Buenos días, familia' : h < 19 ? 'Buenas tardes, familia' : 'Buenas noches, familia';
+    $('#saludo').textContent = saludo;
+    $('#bv-saludo').textContent = saludo;
+    let falta = '';
+    if (hoy.getMonth() === 11) {
+      const d = hoy.getDate();
+      if (d < 16) falta = `Faltan ${16 - d} ${16 - d === 1 ? 'día' : 'días'} para empezar la novena`;
+      else if (d < 24) falta = `Faltan ${24 - d} ${24 - d === 1 ? 'noche' : 'noches'} para la Nochebuena`;
+      else if (d === 24) falta = '¡Hoy es Nochebuena!';
+      else if (d === 25) falta = '¡Feliz Navidad!';
+    }
+    if (falta) $('#cuenta-atras').innerHTML = ico('estrella') + ' ' + falta;
+  }
+  $('#bv-dia').textContent = `Hoy rezamos el día ${estado.dia} · ${T.consideraciones[estado.dia - 1].fecha}`;
   $('#btn-empezar').addEventListener('click', () => {
     activarSonido();
     M.campanita();
@@ -694,7 +769,7 @@
   $('#btn-probar').addEventListener('click', () => {
     activarSonido();
     M.campanita();
-    setTimeout(() => { $('#aviso-titulo').textContent = '🔔 ¿No escuchó la campanita? Revise esto:'; aviso.hidden = false; }, 1600);
+    setTimeout(() => { $('#aviso-titulo').textContent = '¿No escuchó la campanita? Revise esto:'; aviso.hidden = false; }, 1600);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -790,7 +865,7 @@
 
   // Aviso cuando el navegador no deja sonar (pestaña silenciada, permisos, etc.)
   function revisarSonido() {
-    setTimeout(() => { if (!M.activo) { $('#aviso-titulo').textContent = '🔇 No se está escuchando la música.'; aviso.hidden = false; } }, 800);
+    setTimeout(() => { if (!M.activo) { $('#aviso-titulo').textContent = 'No se está escuchando la música'; aviso.hidden = false; } }, 800);
   }
   $('#aviso-probar').addEventListener('click', () => { activarSonido(); M.campanita(); revisarSonido(); });
   $('#aviso-cerrar').addEventListener('click', () => { aviso.hidden = true; });
