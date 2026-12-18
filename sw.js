@@ -1,8 +1,8 @@
 /* Novena de Aguinaldos — funciona sin internet.
    Estrategia "red primero": siempre intenta la versión más nueva y,
    si no hay señal, usa la copia guardada. */
-const CACHE = 'novena-v9';
-const ARCHIVOS = ['./', 'index.html', 'estilos.css?v=9', 'textos.js?v=9', 'musica.js?v=9', 'app.js?v=9', 'canto.js?v=9', 'manifest.webmanifest', 'icono-192.png', 'icono-180.png'];
+const CACHE = 'novena-v10';
+const ARCHIVOS = ['./', 'index.html', 'estilos.css?v=10', 'textos.js?v=10', 'musica.js?v=10', 'app.js?v=10', 'canto.js?v=10', 'manifest.webmanifest', 'icono-192.png', 'icono-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
@@ -24,7 +24,8 @@ self.addEventListener('fetch', (e) => {
   const fuentes = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!propio && !fuentes) return;
   e.respondWith(
-    fetch(req)
+    // la página siempre se revalida (así nadie se queda con una versión vieja)
+    fetch(req.mode === 'navigate' ? new Request(req, { cache: 'no-cache' }) : req)
       .then((res) => {
         if (res.ok || res.type === 'opaque') {
           const copia = res.clone();

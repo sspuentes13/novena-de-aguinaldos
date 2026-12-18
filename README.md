@@ -25,9 +25,10 @@ Las oraciones de siempre, las nueve consideraciones, los gozos con el estribillo
 |---|---|
 | **Los nueve días** | Cada día con su consideración (16 al 24 de diciembre). Abre sola en el día que toca. Con `?dia=5` se abre un día concreto. |
 | **Oraciones completas** | Señal de la Cruz, Acto de contrición, Oración para todos los días, a la Santísima Virgen, a San José y al Niño Jesús, con contadores para los Glorias, Avemarías y Padrenuestros. |
-| **Gozos cantados con voz real** | Después de cada gozo suena **solo el pedacito del estribillo** (unos 10 a 14 segundos), no la canción completa. Se puede escoger «Dulce Jesús mío», «Ven, ven, ven», la voz grabada de la propia familia o una versión instrumental sin internet. |
+| **Gozos cantados con voz real** | Después de cada gozo suena **solo el pedacito del estribillo** (unos 10 a 14 segundos), no la canción completa, y la letra se ilumina línea por línea. Se puede escoger «Dulce Jesús mío», «Ven, ven, ven», la voz grabada de la propia familia o una versión instrumental sin internet. Si un video no carga, suena sola la versión instrumental. |
 | **Modo guiado** | Recorre los gozos uno por uno y canta el estribillo en cada pausa. |
-| **Villancicos** | Once villancicos cantados para escuchar uno a uno o todos seguidos. |
+| **Villancicos** | 19 villancicos cantados en dos grupos («De la novena» y «Para seguir la fiesta»), para escuchar uno a uno o todos seguidos. |
+| **Modo televisor** | Letra de sala, márgenes seguros para el televisor y manejo con el control remoto: flechas para moverse, OK para cantar. |
 | **Letra grande** | Tipografía pensada para leer a distancia y para los abuelos, con botones para agrandarla o achicarla. |
 | **Lectura en voz alta** | Cada oración y consideración se puede escuchar. |
 | **Hecha para el celular** | Se ajusta a celular, tablet y computador. Se puede instalar como app, deja la pantalla encendida mientras se reza y los textos funcionan sin internet. |
@@ -38,6 +39,13 @@ Las oraciones de siempre, las nueve consideraciones, los gozos con el estribillo
 2. Toquen **«Empezar la novena»** para activar el sonido.
 3. Escojan el día con las velas y bajen siguiendo los pasos numerados de la barra de arriba.
 4. En los gozos, una persona lee y todos cantan el estribillo cuando suene.
+
+### En el televisor
+
+- **Televisor inteligente:** abran el enlace en el navegador del televisor. El modo televisor se activa solo; si no, toquen el botón de la pantallita en la barra de arriba. Con las flechas del control se pasa de bloque en bloque y con OK se canta el estribillo.
+- **Desde el computador:** conéctenlo por HDMI o usen «Enviar» (Chromecast) en Chrome, y activen el modo televisor.
+- **Desde el celular:** dupliquen la pantalla (AirPlay en iPhone, «Enviar pantalla» en Android).
+- También se puede abrir directo en modo televisor: `https://sspuentes13.github.io/novena-de-aguinaldos/?tv=1`
 
 > **¿En iPhone no suena?** Revisen que la pestaña de Safari no esté silenciada (menú «aA» → «Activar sonido de esta pestaña»). Si aparece «Toque el video para que empiece a cantar», basta tocarlo una vez.
 
@@ -52,7 +60,7 @@ Las oraciones de siempre, las nueve consideraciones, los gozos con el estribillo
 **Música** (se reproduce con el reproductor oficial de YouTube; los derechos son de sus autores)
 - Estribillo «Dulce Jesús mío»: Deleit Music.
 - Estribillo «Ven a nuestras almas (Ven, ven, ven)»: Fuentes Kids.
-- Villancicos: Los Niños Cantores de Navidad y Fuentes Kids (Discos Fuentes).
+- Villancicos: Los Niños Cantores de Navidad, Fuentes Kids y Discos Fuentes, con sus videos oficiales.
 - Versión instrumental: compuesta en el navegador con Web Audio, sin archivos de audio.
 
 **Diseño**

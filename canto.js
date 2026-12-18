@@ -57,12 +57,27 @@
     }
 
     _cambio(estado) {
-      if (!this._actual) return;
-      if (estado === YT_ESTADO.SONANDO) {
-        this._actual.empezo = true;
-        this.caja.classList.remove('tocar-aqui');
+      const a = this._actual;
+      // Nadie pidió sonar (p. ej. se tocó el video después del corte): se calla
+      if (!a) {
+        if (estado === YT_ESTADO.SONANDO) { try { this.player.pauseVideo(); } catch (e) {} }
+        return;
       }
+      if (estado === YT_ESTADO.SONANDO) this._empezo(a);
       if (estado === YT_ESTADO.TERMINADO) this._terminar(true);
+    }
+
+    // El fragmento ya está sonando: se arma el corte por reloj, como seguro extra
+    _empezo(a) {
+      if (a.empezo) return;
+      a.empezo = true;
+      this.caja.classList.remove('tocar-aqui');
+      if (a.fin == null) return;
+      let t = a.inicio;
+      try { t = this.player.getCurrentTime() || a.inicio; } catch (e) {}
+      if (t < a.inicio - 0.6 || t > a.fin) { try { this.player.seekTo(a.inicio, true); } catch (e) {} t = a.inicio; }
+      const ms = (a.fin - Math.max(a.inicio, t)) * 1000 + 900;
+      a.tope = setTimeout(() => { if (this._actual === a) this._terminar(true); }, Math.max(1500, ms));
     }
 
     _terminar(completo, error) {
@@ -71,6 +86,7 @@
       this._actual = null;
       clearTimeout(a.vigilante);
       clearTimeout(a.limite);
+      clearTimeout(a.tope);
       clearInterval(a.reloj);
       if (a.fin != null) { try { this.player.pauseVideo(); } catch (e) {} }
       this.ocultar();
@@ -102,7 +118,7 @@
       this.detener();
       return new Promise((resolver) => {
         if (!this.listo) { resolver('error'); return; }
-        const a = { resolver, id, empezo: false, fin };
+        const a = { resolver, id, empezo: false, inicio, fin, previo: null };
         this._actual = a;
         this.mostrar(titulo);
         try {
@@ -113,18 +129,29 @@
           this.player.loadVideoById(carga);
           this.player.playVideo();
         } catch (e) { this._terminar(false, true); return; }
-        // Vigila el tiempo: avance, desvanecido y corte exacto del fragmento
+        // Vigila el tiempo: avance, desvanecido y corte exacto del fragmento.
+        // Tres seguros para que nunca suene la canción completa:
+        //  1) endSeconds de YouTube, 2) este reloj que mira el segundo del video,
+        //  3) un temporizador propio que corta aunque el video no avise nada.
         const DESVANECER = 1.2;
         a.reloj = setInterval(() => {
-          if (this._actual !== a || !a.empezo) return;
-          let t = 0, total = fin;
-          try { t = this.player.getCurrentTime(); if (total == null) total = this.player.getDuration(); } catch (e) { return; }
+          if (this._actual !== a) return;
+          let t;
+          try { t = this.player.getCurrentTime(); } catch (e) { return; }
+          if (typeof t !== 'number' || isNaN(t)) return;
+          // algunos celulares no avisan que empezó: se nota porque el tiempo avanza
+          if (!a.empezo && a.previo != null && t > a.previo + 0.05) this._empezo(a);
+          a.previo = t;
+          // (justo al cargar, el video puede reportar el segundo del anterior: solo se corta ya empezado)
+          if (!a.empezo) return;
+          if (fin != null && t >= fin) { this._terminar(true); return; }
+          let total = fin;
+          if (total == null) { try { total = this.player.getDuration(); } catch (e) {} }
           if (alProgreso && total > inicio) alProgreso(Math.min(1, Math.max(0, (t - inicio) / (total - inicio))));
           if (fin == null) return;
           const resta = fin - t;
-          if (resta <= 0) { this._terminar(true); return; }
-          try { this.player.setVolume(resta < DESVANECER ? Math.round(100 * resta / DESVANECER) : 100); } catch (e) {}
-        }, 120);
+          try { this.player.setVolume(resta < DESVANECER ? Math.max(0, Math.round(100 * resta / DESVANECER)) : 100); } catch (e) {}
+        }, 100);
         // Si el navegador bloqueó el inicio automático, se pide tocar el video
         a.vigilante = setTimeout(() => {
           if (this._actual === a && !a.empezo) this.caja.classList.add('tocar-aqui');

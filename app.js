@@ -48,19 +48,30 @@
     { id: 'instrumental', tipo: 'instrumental', nombre: 'Solo música, sin voz', detalle: 'Funciona sin internet', letra: LETRA_DULCE },
   ];
 
-  /* Villancicos cantados (versiones oficiales de Discos Fuentes / Fuentes Kids) */
+  /* Villancicos cantados (videos oficiales de Discos Fuentes / Fuentes Kids) */
+  const NCN = 'Los Niños Cantores de Navidad';
   const VILLANCICOS = [
-    { titulo: 'Dulce Jesús mío', sub: 'Los Niños Cantores de Navidad', video: 'FedA9fdjwy4', dur: '2:34' },
-    { titulo: 'Tutaina', sub: 'Los Niños Cantores de Navidad', video: '0LkaKKh1RCg', dur: '2:55' },
-    { titulo: 'Los peces en el río', sub: 'Los Niños Cantores de Navidad', video: 'goZ6wIKE58Q', dur: '2:13' },
-    { titulo: 'Campana sobre campana', sub: 'Los Niños Cantores de Navidad', video: 'HefqDlURayo', dur: '2:44' },
-    { titulo: 'A la nanita nana', sub: 'Los Niños Cantores de Navidad', video: 'U00-74vbcBI', dur: '2:44' },
-    { titulo: 'Antón tiruliruliru', sub: 'Los Niños Cantores de Navidad', video: '9GJNw4hXNhk', dur: '1:52' },
-    { titulo: 'Mi burrito sabanero', sub: 'Los Niños Cantores de Navidad', video: 'Hn-bxxoAvc4', dur: '3:10' },
-    { titulo: 'El tamborilero', sub: 'Fuentes Kids', video: '4J86shEjqQU', dur: '2:37' },
-    { titulo: 'Noche de paz', sub: 'Fuentes Kids', video: 'eEKd8rM0qf0', dur: '3:12' },
+    // Los de la novena, los que se cantan frente al pesebre
+    { grupo: 'De la novena', titulo: 'Dulce Jesús mío', sub: NCN, video: 'FedA9fdjwy4', dur: '2:34' },
+    { titulo: 'Tutaina', sub: NCN, video: '0LkaKKh1RCg', dur: '2:55' },
+    { titulo: 'Los peces en el río', sub: NCN, video: 'goZ6wIKE58Q', dur: '2:13' },
+    { titulo: 'Vamos, vamos, pastorcitos', sub: NCN, video: 'op-Qn4N-ApE', dur: '2:29' },
+    { titulo: 'Zagalillo', sub: NCN, video: 'jsDL158WeRQ', dur: '2:21' },
+    { titulo: 'Ya viene el Niñito', sub: NCN, video: '-SzEO5hIcok', dur: '2:13' },
+    { titulo: 'Hacia Belén va una burra', sub: NCN, video: 'PmG5xz3ZGX8', dur: '2:38' },
+    { titulo: 'Antón tiruliruliru', sub: NCN, video: '9GJNw4hXNhk', dur: '1:52' },
+    { titulo: 'A la nanita nana', sub: NCN, video: 'U00-74vbcBI', dur: '2:44' },
     { titulo: 'Pastores, venid', sub: 'Fuentes Kids', video: 'yMPhoFLNNhE', dur: '1:40' },
     { titulo: 'Ven a nuestras almas', sub: 'Fuentes Kids', video: '3QRCOx0nUcs', dur: '0:22' },
+    // Los de siempre, para seguir la fiesta
+    { grupo: 'Para seguir la fiesta', titulo: 'Mi burrito sabanero', sub: NCN, video: 'Hn-bxxoAvc4', dur: '3:10' },
+    { titulo: 'Campana sobre campana', sub: NCN, video: 'HefqDlURayo', dur: '2:44' },
+    { titulo: 'El tamborilero', sub: 'Fuentes Kids', video: '4J86shEjqQU', dur: '2:37' },
+    { titulo: 'Arre, borriquito', sub: 'Fuentes Kids', video: 'g7fa3TTXblk', dur: '2:17' },
+    { titulo: 'Rodolfo, el reno', sub: NCN, video: 'NPQNWH44ioI', dur: '2:52' },
+    { titulo: 'Feliz Navidad', sub: NCN, video: 'f281Y5AIhdA', dur: '2:49' },
+    { titulo: 'Blanca Navidad', sub: 'Fuentes Kids', video: 'vhu2ON69mrU', dur: '1:52' },
+    { titulo: 'Noche de paz', sub: 'Fuentes Kids', video: 'eEKd8rM0qf0', dur: '3:12' },
   ];
 
   /* ---------------- Estado ---------------- */
@@ -81,6 +92,8 @@
   };
   const C = window.Canto;
   const opcionCanto = () => OPCIONES_CANTO.find((o) => o.id === estado.canto) || OPCIONES_CANTO[0];
+
+  const prepararYT = () => C.yt.preparar(OPCIONES_CANTO[0].video);
 
   /* ---------------- Control general del sonido ---------------- */
   function algoSonando() {
@@ -224,7 +237,13 @@
     letraEstribillo(caja);
     const b = el('button', { class: 'btn btn-cantar', type: 'button' }, TXT_CANTAR());
     b.addEventListener('click', () => {
-      if (estribilloActivo === caja && algoSonando()) { detenerTodo(); return; }
+      if (estribilloActivo === caja && caja.classList.contains('sonando')) {
+        // segundo toque: detener (también si todavía se estaba preparando)
+        caja._turno = (caja._turno || 0) + 1;
+        detenerTodo();
+        if (!algoSonando()) { estribilloActivo = null; caja.classList.remove('sonando'); b.innerHTML = TXT_CANTAR(); }
+        return;
+      }
       activarSonido();
       cantarEstribillo(caja);
     });
@@ -232,11 +251,11 @@
     caja.appendChild(el('div', { class: 'avance', 'aria-hidden': 'true' }, '<span></span>'));
     return caja;
   }
-  function letraEstribillo(caja) {
+  function letraEstribillo(caja, instrumental) {
     const op = opcionCanto();
     const viejo = $('.karaoke', caja);
     // la versión instrumental conserva la letra sílaba por sílaba
-    const nuevo = op.tipo === 'instrumental' ? crearKaraoke(CANCIONES.dulce) : el('div', { class: 'karaoke' }, op.letra.map((l) => `<div class="k-linea">${l}</div>`).join(''));
+    const nuevo = instrumental || op.tipo === 'instrumental' ? crearKaraoke(CANCIONES.dulce) : el('div', { class: 'karaoke' }, op.letra.map((l) => `<div class="k-linea">${l}</div>`).join(''));
     if (viejo) viejo.replaceWith(nuevo); else caja.appendChild(nuevo);
   }
   // En celulares el reproductor tapa la parte de abajo: se sube la tarjeta para que la letra se vea
@@ -246,7 +265,11 @@
       if (!rf.classList.contains('visible')) return;
       const r = caja.getBoundingClientRect();
       const rp = rf.getBoundingClientRect(); // left/right son finales; la altura se calcula sin la animación
-      const tapa = rp.left < r.right && rp.right > r.left;
+      // se mira dónde está la letra misma (centrada), no toda la tarjeta
+      const rango = document.createRange();
+      rango.selectNodeContents($('.karaoke', caja));
+      const rl = rango.getBoundingClientRect();
+      const tapa = rp.left < rl.right + 12 && rp.right > rl.left - 12;
       if (!tapa) return;
       const arriba = innerHeight - (parseFloat(getComputedStyle(rf).bottom) || 0) - rf.offsetHeight;
       const limite = arriba - 12;
@@ -267,38 +290,67 @@
     detenerTodo();
     pararLectura();
     estribilloActivo = caja;
+    const turno = caja._turno = (caja._turno || 0) + 1;
     caja.dataset.cantado = '1';
     caja.classList.add('sonando');
     b.innerHTML = ico('stop') + ' Detener';
     barra.style.width = '0';
-    $$('.k-linea', k).forEach((x) => x.classList.add('activa'));
+    const lineas = $$('.k-linea', k);
+    lineas.forEach((x) => x.classList.remove('activa', 'pasada'));
 
     const op = opcionCanto();
     let r;
+    // Si el reproductor todavía está cargando, se le dan unos segundos
+    if (op.tipo === 'yt' && !C.yt.listo && !C.yt.fallo) {
+      b.innerHTML = ico('nota') + ' Preparando el canto…';
+      await Promise.race([prepararYT(), esperar(6000)]);
+      if (estribilloActivo !== caja || caja._turno !== turno) return false;
+      b.innerHTML = ico('stop') + ' Detener';
+    }
     if (op.tipo === 'yt' && C.yt.listo) {
+      // la letra avanza con el canto: cada línea se ilumina en su turno
       const promesa = C.yt.reproducir(op.video, 'Estribillo · ' + op.nombre, {
-        inicio: op.inicio, fin: op.fin, alProgreso: (p) => { barra.style.width = (p * 100).toFixed(1) + '%'; },
+        inicio: op.inicio, fin: op.fin,
+        alProgreso: (p) => {
+          barra.style.width = (p * 100).toFixed(1) + '%';
+          const n = Math.min(lineas.length - 1, Math.floor(p * lineas.length));
+          lineas.forEach((x, i) => { x.classList.toggle('activa', i === n); x.classList.toggle('pasada', i < n); });
+        },
       });
       mostrarSobreReproductor(caja);
       r = await promesa;
-      if (r === 'error') avisar('No se pudo cargar la versión cantada (¿sin internet?). Mientras tanto, use «Solo música».');
+      if (r === 'error' && estribilloActivo === caja) {
+        // respaldo inmediato: si el video no carga, suena la versión instrumental
+        avisar('El video no cargó. Sonará la versión instrumental.');
+        letraEstribillo(caja, true);
+        r = (await tocarConKaraoke(CANCIONES.dulce, $('.karaoke', caja))) ? 'completo' : 'detenido';
+        letraEstribillo(caja);
+      }
     } else if (op.tipo === 'familia' && C.familia.existe) {
+      lineas.forEach((x) => x.classList.add('activa'));
       r = await C.familia.reproducir();
     } else {
       if (op.tipo === 'yt') avisar('La versión cantada necesita internet. Sonará la versión instrumental.');
       if (op.tipo === 'familia') avisar('Todavía no han grabado su canto. Usen el botón «Grabar nuestro canto».');
-      r = (await tocarConKaraoke(CANCIONES.dulce, k)) ? 'completo' : 'detenido';
+      if (op.tipo !== 'instrumental') letraEstribillo(caja, true);
+      r = (await tocarConKaraoke(CANCIONES.dulce, $('.karaoke', caja))) ? 'completo' : 'detenido';
+      if (op.tipo !== 'instrumental') letraEstribillo(caja);
     }
     if (estribilloActivo === caja) estribilloActivo = null;
     caja.classList.remove('sonando');
-    $$('.k-linea', k).forEach((x) => x.classList.remove('activa'));
+    $$('.k-linea', caja).forEach((x) => x.classList.remove('activa', 'pasada'));
     b.innerHTML = ico('play') + ' Cantar otra vez';
     return r === 'completo';
   }
 
   /* Panel para elegir la forma de cantar y grabar a la familia */
   function panelCanto() {
-    const caja = el('div', { class: 'panel-canto' });
+    // Plegado: lo normal es no tocar nada; quien quiera, cambia aquí la forma de cantar
+    const caja = el('details', { class: 'panel-canto' });
+    const resumen = el('summary');
+    const pintarResumen = () => { resumen.innerHTML = `${ico('nota')}<span>Canto: <b>${opcionCanto().nombre}</b></span><span class="cambiar">Cambiar</span>`; };
+    pintarResumen();
+    caja.appendChild(resumen);
     caja.appendChild(el('div', { class: 'cuentas-tit' }, '¿Cómo quieren cantar el estribillo?'));
     const grupo = el('div', { class: 'opciones-canto', role: 'radiogroup' });
     OPCIONES_CANTO.forEach((op) => {
@@ -308,8 +360,9 @@
         estado.canto = op.id;
         guardar('canto', op.id);
         detenerTodo();
-        $$('.estribillo').forEach(letraEstribillo);
+        $$('.estribillo').forEach((x) => letraEstribillo(x));
         pintarGrabar();
+        pintarResumen();
         if (op.tipo === 'yt' && C.yt.fallo) avisar('Sin conexión a internet: la versión cantada no está disponible ahora.');
       });
       grupo.appendChild(lab);
@@ -344,7 +397,7 @@
       nivel.style.width = '0';
       pintarGrabar();
       est.textContent = ok ? '¡Canto guardado! Sonará después de cada gozo.' : 'La grabación quedó vacía. Inténtenlo de nuevo.';
-      if (ok) { estado.canto = 'familia'; guardar('canto', 'familia'); }
+      if (ok) { estado.canto = 'familia'; guardar('canto', 'familia'); pintarResumen(); }
     }
     bGrabar.addEventListener('click', async () => {
       if (C.familia.grabador) return terminar();
@@ -463,13 +516,14 @@
     {
       const s = seccion('gozos', 'Gozos', 'Paso 5', 'Gozos · Aspiraciones para la venida del Niño Dios');
       const intro = el('div', { class: 'tarjeta revelar' });
-      intro.innerHTML = `<p class="indicacion">Una persona lee cada gozo y todos responden cantando el estribillo. Con «Auto» encendido en la barra de arriba, el canto suena solo al llegar a cada estribillo.</p>`;
-      intro.appendChild(panelCanto());
+      intro.innerHTML = `<p class="indicacion">Una persona lee cada gozo y todos responden cantando el estribillo.</p>
+        <p class="nota-suave">Con el modo guiado la página pasa sola de gozo en gozo y canta cada estribillo. También pueden tocar «Cantar» en cada uno.</p>`;
       const acc = el('div', { class: 'acciones' });
       const bGuiado = el('button', { class: 'btn lleno', type: 'button', id: 'btn-guiado' }, ico('play') + ' Rezar los gozos de forma guiada');
       bGuiado.addEventListener('click', () => (estado.guiado ? pararGuiado() : gozosGuiados()));
       acc.appendChild(bGuiado);
       intro.appendChild(acc);
+      intro.appendChild(panelCanto());
       s.appendChild(intro);
 
       s.appendChild(crearEstribillo(0));
@@ -509,7 +563,7 @@
     {
       const s = seccion('villancicos', 'Villancicos', 'Para terminar', 'Villancicos');
       const rep = el('div', { class: 'reproductor revelar' });
-      const VACIO = '<div class="vacio">Escojan un villancico para cantarlo en familia, o tóquenlos todos seguidos.</div>';
+      const VACIO = `<div class="vacio">${VILLANCICOS.length} villancicos para cantar en familia. Escojan uno o tóquenlos todos seguidos.</div>`;
       const escenario = el('div', { class: 'escenario' }, VACIO);
       rep.appendChild(escenario);
       const lista = el('div', { class: 'lista-villancicos' });
@@ -522,15 +576,21 @@
       }
       async function tocarVillancico(i) {
         const v = VILLANCICOS[i];
-        if (!C.yt.listo) {
-          avisar('Los villancicos cantados necesitan internet.');
-          return 'error';
-        }
+        const turno = ++turnoVillancico;
         detenerTodo();
         pararLectura();
-        escenario.innerHTML = `<div><div class="k-titulo"><span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Sonando ahora</div><div class="ahora">${v.titulo}</div><div class="vacio">${v.sub}</div></div>`;
         marcar(i);
-        const turno = ++turnoVillancico;
+        escenario.innerHTML = `<div class="sonando-ahora"><div class="k-titulo"><span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Sonando ahora</div><div class="ahora">${v.titulo}</div><div class="vacio">${v.sub}</div></div>`;
+        if (!C.yt.listo) {
+          if (!C.yt.fallo) await Promise.race([prepararYT(), esperar(6000)]);
+          if (turno !== turnoVillancico) return 'detenido';
+          if (!C.yt.listo) {
+            marcar(-1);
+            escenario.innerHTML = VACIO;
+            avisar('Los villancicos cantados necesitan internet.');
+            return 'sin-internet';
+          }
+        }
         const r = await C.yt.reproducir(v.video, v.titulo);
         // si mientras tanto se escogió otro villancico, ese manda en la pantalla
         if (turno === turnoVillancico) {
@@ -540,15 +600,20 @@
         return r;
       }
 
+      let columna = null;
       VILLANCICOS.forEach((v, i) => {
-        const b = el('button', { class: 'villancico', type: 'button' }, `<span class="num">${String(i + 1).padStart(2, '0')}</span><span>${v.titulo}<small>${v.sub}</small></span><span class="dur">${v.dur}</span>`);
+        if (v.grupo) {
+          columna = el('div', { class: 'grupo-villancicos' }, `<h3 class="grupo-tit">${v.grupo}</h3>`);
+          lista.appendChild(columna);
+        }
+        const b = el('button', { class: 'villancico', type: 'button' }, `<span class="num">${String(i + 1).padStart(2, '0')}</span><span class="nombre">${v.titulo}<small>${v.sub}</small></span><span class="dur">${v.dur}</span>`);
         b.addEventListener('click', () => {
           enLista = false;
           if (b.classList.contains('sonando')) { detenerTodo(); return; }
           tocarVillancico(i);
         });
         botones.push(b);
-        lista.appendChild(b);
+        columna.appendChild(b);
       });
       rep.appendChild(lista);
 
@@ -558,7 +623,9 @@
         enLista = true;
         for (let i = 0; i < VILLANCICOS.length && enLista; i++) {
           const r = await tocarVillancico(i);
-          if (r !== 'completo') break;
+          // si un video no carga, se salta al siguiente; si la familia lo detuvo, se para
+          if (r === 'detenido' || r === 'sin-internet') break;
+          if (r === 'error') avisar(`«${VILLANCICOS[i].titulo}» no cargó. Sigue el próximo.`);
         }
         enLista = false;
         if (!C.yt.sonando) { marcar(-1); escenario.innerHTML = VACIO; }
@@ -582,6 +649,7 @@
 
     pintarNav();
     observar();
+    aplicarTV();
   }
 
   /* ---------------- Gozos guiados ---------------- */
@@ -635,7 +703,7 @@
     obsRevelar = new IntersectionObserver((ents) => {
       ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); obsRevelar.unobserve(e.target); } });
     }, { threshold: 0.08 });
-    $$('.revelar').forEach((x) => obsRevelar.observe(x));
+    $$('.revelar, .seccion-cab').forEach((x) => obsRevelar.observe(x));
 
     // canto automático después de cada gozo
     obsEstribillo = new IntersectionObserver((ents) => {
@@ -731,6 +799,113 @@
   $('#rf-cerrar').addEventListener('click', () => { detenerTodo(); });
   $('#barra-dia').addEventListener('click', () => $('#portada').scrollIntoView({ behavior: 'smooth' }));
 
+  /* ---------------- Modo televisor ----------------
+     Letra de sala, foco grande y control remoto: flechas arriba/abajo pasan
+     de bloque en bloque, izquierda/derecha recorren los botones, OK los toca. */
+  const ES_TV = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|HbbTV|AFT[A-Z]|GoogleTV|Android TV|CrKey|Roku|Viera|AQUOS|PhilipsTV|VIDAA/i.test(navigator.userAgent);
+  estado.tv = params.has('tv') ? params.get('tv') !== '0' : leer('tv', ES_TV);
+  const bTV = $('#btn-tv');
+  function aplicarTV() {
+    document.documentElement.classList.toggle('tv', estado.tv);
+    bTV.setAttribute('aria-pressed', String(estado.tv));
+    guardar('tv', estado.tv);
+    $$('.bloque-tv').forEach((x) => x.removeAttribute('tabindex'));
+    if (estado.tv) bloquesTV().forEach((x) => x.setAttribute('tabindex', '-1'));
+  }
+  const bloquesTV = () => $$('#portada, #novena .tarjeta, #novena .estribillo, #novena .reproductor, footer').map((x) => { x.classList.add('bloque-tv'); return x; });
+  function pantallaCompleta() {
+    const d = document.documentElement;
+    const pedir = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (pedir && !document.fullscreenElement && !document.webkitFullscreenElement) { try { const p = pedir.call(d); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  }
+  bTV.addEventListener('click', () => {
+    estado.tv = !estado.tv;
+    aplicarTV();
+    if (estado.tv) { pantallaCompleta(); avisar('Modo televisor: use las flechas del control y OK.'); }
+  });
+  const ENFOCABLES = 'button:not([disabled]):not([hidden]), a[href], summary, input';
+  const visibleTV = (x) => x.offsetParent !== null || x === document.body;
+  function bloqueActual() {
+    const b = document.activeElement && document.activeElement.closest('.bloque-tv');
+    if (b) return b;
+    // el bloque más cercano al centro de la pantalla
+    const centro = innerHeight / 2;
+    let mejor = null, dist = Infinity;
+    bloquesTV().forEach((x) => {
+      const r = x.getBoundingClientRect();
+      const d = r.top <= centro && r.bottom >= centro ? 0 : Math.min(Math.abs(r.top - centro), Math.abs(r.bottom - centro));
+      if (d < dist) { dist = d; mejor = x; }
+    });
+    return mejor;
+  }
+  function irABloque(x) {
+    if (!x) return;
+    x.focus({ preventScroll: true });
+    const r = x.getBoundingClientRect();
+    const alto = innerHeight - $('#barra').offsetHeight;
+    x.scrollIntoView({ behavior: 'smooth', block: r.height > alto * 0.9 ? 'start' : 'center' });
+  }
+  function moverBloque(dir) {
+    const lista = bloquesTV().filter(visibleTV);
+    const actual = bloqueActual();
+    const r = actual ? actual.getBoundingClientRect() : null;
+    const tope = $('#barra').getBoundingClientRect().bottom;
+    // un bloque largo (como la consideración) se recorre por partes antes de saltar
+    if (r && dir > 0 && r.bottom > innerHeight + 8) { window.scrollBy({ top: innerHeight * 0.7, behavior: 'smooth' }); actual.focus({ preventScroll: true }); return; }
+    if (r && dir < 0 && r.top < tope - 8) { window.scrollBy({ top: -innerHeight * 0.7, behavior: 'smooth' }); actual.focus({ preventScroll: true }); return; }
+    const i = lista.indexOf(actual);
+    irABloque(lista[Math.min(lista.length - 1, Math.max(0, i + dir))]);
+  }
+  function moverDentro(dir) {
+    const b = bloqueActual();
+    if (!b) return;
+    const items = $$(ENFOCABLES, b).filter(visibleTV);
+    if (!items.length) return;
+    const i = items.indexOf(document.activeElement);
+    const sig = i < 0 ? (dir > 0 ? 0 : items.length - 1) : (i + dir + items.length) % items.length;
+    items[sig].focus();
+  }
+  document.addEventListener('keydown', (e) => {
+    if (!estado.tv || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!bv.classList.contains('oculto')) return; // en la bienvenida el foco normal basta
+    const k = e.key, cod = e.keyCode;
+    const enLista = document.activeElement && document.activeElement.classList.contains('villancico');
+    if (k === 'ArrowDown' || k === 'PageDown' || k === 'ArrowUp' || k === 'PageUp') {
+      const dir = k === 'ArrowDown' || k === 'PageDown' ? 1 : -1;
+      if (enLista) {
+        // dentro de la lista de villancicos se baja canción por canción
+        const todos = $$('.villancico');
+        const j = todos.indexOf(document.activeElement) + dir;
+        if (j >= 0 && j < todos.length) { e.preventDefault(); todos[j].focus(); todos[j].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+      }
+      e.preventDefault();
+      moverBloque(dir);
+    } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      e.preventDefault();
+      moverDentro(k === 'ArrowRight' ? 1 : -1);
+    } else if ((k === 'Enter' || k === ' ') && document.activeElement && document.activeElement.classList.contains('bloque-tv')) {
+      // OK sobre un bloque: en el estribillo canta; en los demás entra a su primer botón
+      e.preventDefault();
+      const b = document.activeElement;
+      const boton = b.classList.contains('estribillo') ? $('.btn-cantar', b) : $(ENFOCABLES, b);
+      if (boton) { boton.focus(); if (b.classList.contains('estribillo')) boton.click(); }
+    } else if (k === 'MediaPlayPause' || k === 'MediaPlay' || cod === 415 || cod === 19) {
+      const b = bloqueActual();
+      if (algoSonando()) detenerTodo();
+      else if (b && b.classList.contains('estribillo')) $('.btn-cantar', b).click();
+    } else if (k === 'MediaStop' || cod === 413 || k === 'Escape' || k === 'GoBack' || k === 'BrowserBack' || cod === 10009 || cod === 461) {
+      if (algoSonando() || botonLeyendo || estado.guiado) { e.preventDefault(); detenerTodo(); pararLectura(); pararGuiado(); }
+    }
+  });
+  $('#btn-tv-inicio').addEventListener('click', () => {
+    estado.tv = true;
+    aplicarTV();
+    pantallaCompleta();
+    $('#btn-empezar').click();
+    setTimeout(() => irABloque($('#portada')), 400);
+  });
+
   // progreso de lectura
   window.addEventListener('scroll', () => {
     const h = document.documentElement;
@@ -759,9 +934,10 @@
     }
     if (falta) $('#cuenta-atras').innerHTML = ico('estrella') + ' ' + falta;
   }
-  $('#bv-dia').textContent = `Hoy rezamos el día ${estado.dia} · ${T.consideraciones[estado.dia - 1].fecha}`;
+  $('#bv-dia').innerHTML = `Hoy rezamos el día ${estado.dia} <span class="nw">· ${T.consideraciones[estado.dia - 1].fecha}</span>`;
   $('#btn-empezar').addEventListener('click', () => {
     activarSonido();
+    prepararYT();
     M.campanita();
     bv.classList.add('oculto');
     revisarSonido();
@@ -807,11 +983,21 @@
     const cx = cv.getContext('2d');
     const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let W, H, estrellas, chispas;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // en televisores y equipos modestos se dibuja a menor resolución
+    const dpr = Math.min(estado.tv ? 1 : 1.75, window.devicePixelRatio || 1);
+    // la chispa de luz se dibuja una sola vez y luego se copia (mucho más liviano)
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 64;
+    {
+      const sx = sprite.getContext('2d');
+      const g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, '#fff2b8'); g.addColorStop(.35, 'rgba(255,226,150,.55)'); g.addColorStop(1, 'rgba(255,200,90,0)');
+      sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
+    }
     function tam() {
       W = cv.width = innerWidth * dpr;
       H = cv.height = innerHeight * dpr;
-      estrellas = Array.from({ length: Math.round((innerWidth * innerHeight) / 5500) }, () => ({
+      estrellas = Array.from({ length: Math.min(320, Math.round((innerWidth * innerHeight) / 5500)) }, () => ({
         x: Math.random() * W, y: Math.random() * H, r: (Math.random() * 1.3 + 0.3) * dpr, f: Math.random() * 6.28, v: 0.6 + Math.random() * 1.6,
       }));
       chispas = Array.from({ length: 26 }, () => nueva(true));
@@ -833,10 +1019,8 @@
         c.y += c.vy; c.x += c.vx + Math.sin(s + c.f) * 0.2;
         if (c.y > H + 10) Object.assign(c, nueva(false));
         cx.globalAlpha = 0.55 + 0.35 * Math.sin(s * 2 + c.f);
-        const g = cx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r * 3);
-        g.addColorStop(0, '#fff2b8'); g.addColorStop(1, 'rgba(255,200,90,0)');
-        cx.fillStyle = g;
-        cx.beginPath(); cx.arc(c.x, c.y, c.r * 3, 0, 6.28); cx.fill();
+        const t3 = c.r * 6;
+        cx.drawImage(sprite, c.x - t3 / 2, c.y - t3 / 2, t3, t3);
       }
       if (!fugaz && Math.random() < 0.003) fugaz = { x: Math.random() * W * 0.7, y: Math.random() * H * 0.3, v: 14 * dpr, vida: 1 };
       if (fugaz) {
@@ -848,10 +1032,14 @@
         if (fugaz.vida <= 0) fugaz = null;
       }
       cx.globalAlpha = 1;
-      if (!reducir) requestAnimationFrame(cuadro);
+      if (!reducir && !document.hidden) requestAnimationFrame(cuadro);
+      else pausado = true;
     }
+    let pausado = false;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && pausado && !reducir) { pausado = false; requestAnimationFrame(cuadro); } });
     tam();
-    addEventListener('resize', tam);
+    let rTam;
+    addEventListener('resize', () => { clearTimeout(rTam); rTam = setTimeout(tam, 150); });
     requestAnimationFrame(cuadro);
   }
 
@@ -888,12 +1076,17 @@
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 
-  // Se prepara el reproductor de las versiones cantadas desde el inicio
-  C.yt.preparar(OPCIONES_CANTO[0].video);
+  // El reproductor de YouTube pesa bastante: se carga cuando la página ya se ve,
+  // o antes si la familia toca «Empezar» (así está listo al llegar a los gozos)
+  addEventListener('load', () => {
+    const ocioso = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+    ocioso(() => prepararYT(), { timeout: 3500 });
+  });
 
   /* ---------------- Arranque ---------------- */
   aplicarEscala();
   pintarAuto();
+  aplicarTV();
   guirnalda();
   let anchoPrevio = innerWidth;
   addEventListener('resize', () => { if (Math.abs(innerWidth - anchoPrevio) > 60) { anchoPrevio = innerWidth; guirnalda(); } });
