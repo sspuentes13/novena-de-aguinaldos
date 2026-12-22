@@ -34,7 +34,7 @@
               height: '100%',
               videoId: idInicial,
               host: 'https://www.youtube-nocookie.com',
-              playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1, fs: 0 },
+              playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 1, fs: 1 },
               events: {
                 onReady: () => { clearTimeout(tiempo); this.listo = true; fin(true); },
                 onStateChange: (e) => this._cambio(e.data),
@@ -176,10 +176,36 @@
     ocultar() {
       this.caja.classList.remove('visible', 'tocar-aqui');
       document.body.classList.remove('con-reproductor');
+      // si estaba en pantalla completa y no sigue otra canción, se vuelve a la página
+      clearTimeout(this._salirCompleta);
+      this._salirCompleta = setTimeout(() => { if (!this._actual && this.enPantallaCompleta) this.pantallaCompleta(); }, 1500);
     }
 
     get sonando() {
       return !!this._actual;
+    }
+
+    get enPantallaCompleta() {
+      const f = document.fullscreenElement || document.webkitFullscreenElement;
+      return !!(f && this.caja && this.caja.contains(f));
+    }
+    /* Pantalla completa del video (entra o sale). Devuelve false si el navegador
+       no lo permite (iPhone): ahí se usa el botón propio del video. */
+    pantallaCompleta() {
+      if (this.enPantallaCompleta) {
+        const salir = document.exitFullscreen || document.webkitExitFullscreen;
+        try { const p = salir.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+        return true;
+      }
+      const v = this.caja.querySelector('.rf-video');
+      const pedir = v.requestFullscreen || v.webkitRequestFullscreen;
+      if (!pedir) return false;
+      try {
+        const p = pedir.call(v);
+        // si el navegador lo niega, se avisa para usar el botón propio del video
+        if (p && p.catch) p.catch(() => { this.alFalloCompleta && this.alFalloCompleta(); });
+      } catch (e) { return false; }
+      return true;
     }
 
     /**

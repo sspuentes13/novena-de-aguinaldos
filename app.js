@@ -109,6 +109,13 @@
 
   const prepararYT = () => C.yt.preparar(OPCIONES_CANTO[0].video);
 
+  // Video en pantalla completa; en iPhone se usa el botón propio del video
+  C.yt.alFalloCompleta = () => avisar('No se pudo abrir en pantalla completa. Usen el botón de pantalla completa de la esquina del video.');
+  function verPantallaCompleta() {
+    if (!C.yt.sonando) return;
+    if (!C.yt.pantallaCompleta()) avisar('En el iPhone, toquen el ícono de pantalla completa en la esquina del video.');
+  }
+
   /* ---------------- Control general del sonido ---------------- */
   function algoSonando() {
     return M.sonando || C.yt.sonando || C.familia.sonando;
@@ -613,12 +620,14 @@
           <div class="esc-ctrl">
             <button class="btn" type="button" data-a="pausa">${ico('pausa')} Pausar</button>
             ${enLista ? `<button class="btn" type="button" data-a="sig">${ico('siguiente')} Siguiente</button>` : ''}
+            <button class="btn" type="button" data-a="completa">${ico('completa')} Pantalla completa</button>
             <button class="btn" type="button" data-a="parar">${ico('stop')} Detener</button>
           </div>${sigue}</div>`;
         $('[data-a="pausa"]', escenario).addEventListener('click', () => C.yt.alternarPausa());
         const bs = $('[data-a="sig"]', escenario);
         if (bs) bs.addEventListener('click', () => C.yt.saltar());
         $('[data-a="parar"]', escenario).addEventListener('click', () => { enLista = false; cola = []; detenerTodo(); });
+        $('[data-a="completa"]', escenario).addEventListener('click', verPantallaCompleta);
       }
       // el botón de pausa del escenario refleja lo que pase en el reproductor
       C.yt.alCambiar = () => {
@@ -899,6 +908,7 @@
   $('#btn-parar').addEventListener('click', () => { detenerTodo(); pararLectura(); pararGuiado(); });
   $('#rf-cerrar').addEventListener('click', () => { detenerTodo(); });
   $('#rf-pausa').addEventListener('click', () => C.yt.alternarPausa());
+  $('#rf-completa').addEventListener('click', verPantallaCompleta);
   $('#rf-siguiente').addEventListener('click', () => { if (C.yt.alSiguiente) C.yt.alSiguiente(); });
 
   // Compartir la novena (en el celular abre WhatsApp, etc.; en el computador copia el enlace)

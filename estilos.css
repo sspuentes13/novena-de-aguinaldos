@@ -465,6 +465,9 @@ footer { text-align: center; padding: 2.5rem 1rem calc(3rem + env(safe-area-inse
 .rf-linea, .esc-linea { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
 .rf-linea span, .esc-linea span { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, var(--oro), var(--oro-claro)); transition: width .12s linear; }
 #reproductor-flotante.en-pausa .rf-ondas i { animation-play-state: paused; }
+/* Video en pantalla completa: ocupa todo, fondo negro, sin bordes */
+.rf-video:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; min-height: 0; background: #000; }
+.rf-video:-webkit-full-screen { width: 100vw; height: 100vh; aspect-ratio: auto; min-height: 0; background: #000; }
 .rf-ondas { display: inline-flex; align-items: flex-end; gap: 2px; height: .8rem; }
 .rf-ondas i { width: 3px; height: 30%; border-radius: 2px; background: currentColor; }
 .rf-titulo { font-size: .85rem; font-weight: 700; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
