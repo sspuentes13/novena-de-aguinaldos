@@ -51,7 +51,7 @@ window.TEXTOS = {
     ['¡Oh Sapiencia suma del Dios soberano,', 'que a infantil alcance te rebajas sacro!', '¡Oh Divino Niño, ven para enseñarnos', 'la prudencia que hace verdaderos sabios!'],
     ['¡Oh Adonai potente, que a Moisés hablando,', 'de Israel al pueblo diste los mandatos!', '¡Ah, ven prontamente para rescatarnos,', 'y que un Niño débil muestre fuerte el brazo!'],
     ['¡Oh raíz sagrada de Jesé, que en lo alto', 'presentas al orbe tu fragante nardo!', '¡Dulcísimo Niño que has sido llamado', 'lirio de los valles, bella flor del campo!'],
-    ['¡Llave de David que abre al desterrado', 'las cerradas puertas de regio palacio!', '¡Sácanos, oh Niño, con tu blanca mano,', 'de la cárcel triste que labró el pecado!'],
+    ['¡Llave de David que abre al desterrado', 'las cerradas puertas del regio palacio!', '¡Sácanos, oh Niño, con tu blanca mano,', 'de la cárcel triste que labró el pecado!'],
     ['¡Oh lumbre de Oriente, sol de eternos rayos,', 'que entre las tinieblas tu esplendor veamos!', '¡Niño tan precioso, dicha del cristiano,', 'luzca la sonrisa de tus dulces labios!'],
     ['¡Espejo sin mancha, Santo de los santos,', 'sin igual imagen del Dios soberano!', '¡Borra nuestras culpas, salva al desterrado', 'y, en forma de Niño, da al mísero amparo!'],
     ['¡Rey de las naciones, Emmanuel preclaro,', 'de Israel anhelo, Pastor del rebaño!', '¡Niño que apacientas con suave cayado', 'ya la oveja arisca, ya el cordero manso!'],
