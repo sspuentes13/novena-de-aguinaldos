@@ -25,8 +25,8 @@ Las oraciones de siempre, las nueve consideraciones, los gozos con el estribillo
 |---|---|
 | **Los nueve días** | Cada día con su consideración (16 al 24 de diciembre). Abre sola en el día que toca. Con `?dia=5` se abre un día concreto. |
 | **Oraciones completas** | Señal de la Cruz, Acto de contrición, Oración para todos los días, a la Santísima Virgen, a San José y al Niño Jesús, con contadores para los Glorias, Avemarías y Padrenuestros. |
-| **Gozos cantados con voz real** | Después de cada gozo suena **solo el pedacito del estribillo** (unos 10 a 14 segundos), no la canción completa, y la letra se ilumina línea por línea. Se puede escoger «Dulce Jesús mío», «Ven, ven, ven», la voz grabada de la propia familia o una versión instrumental sin internet. Si un video no carga, suena sola la versión instrumental. |
-| **Modo guiado** | Recorre los gozos uno por uno y canta el estribillo en cada pausa. |
+| **Gozos cantados con voz real** | Después de cada gozo suena **solo el pedacito del estribillo** (unos 10 a 14 segundos), no la canción completa, y la letra se va pintando de dorado justo al ritmo de la voz (tiempos medidos sobre cada grabación). Se puede escoger «Dulce Jesús mío», «Ven, ven, ven», la voz grabada de la propia familia o una versión instrumental sin internet. Si un video no carga, suena sola la versión instrumental. |
+| **Modo guiado** | Recorre los gozos uno por uno: da el tiempo justo para leer cada gozo en voz alta (con una barrita que lo muestra y un botón «Ya lo leímos: cantar») y luego canta el estribillo. |
 | **Villancicos** | 19 villancicos cantados en dos grupos («De la novena» y «Para seguir la fiesta»), para escuchar uno a uno o todos seguidos. |
 | **Modo televisor** | Letra de sala, márgenes seguros para el televisor y manejo con el control remoto: flechas para moverse, OK para cantar. |
 | **Letra grande** | Tipografía pensada para leer a distancia y para los abuelos, con botones para agrandarla o achicarla. |

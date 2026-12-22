@@ -39,11 +39,13 @@
   /* Formas de cantar el estribillo después de cada gozo */
   const LETRA_DULCE = ['Dulce Jesús mío,', 'mi Niño adorado,', '¡ven a nuestras almas!', '¡Ven, no tardes tanto!'];
   const LETRA_VEN = ['¡Ven, ven, ven, ven a nuestras almas!', '¡Ven, ven, ven, ven a nuestras almas!', '¡No tardes tanto, no tardes tanto!'];
-  // `inicio` y `fin` (segundos) recortan solo el pedacito cantado del estribillo,
-  // medidos con los subtítulos de cada video.
+  // `inicio` y `fin` (segundos) recortan solo el pedacito cantado del estribillo.
+  // `tiempos`: segundo del video en que empieza cada línea de la letra, y
+  // `finVoz`: cuando termina de cantarse. Medidos sobre el audio y los subtítulos
+  // de cada video, para que la letra se ilumine justo cuando se canta.
   const OPCIONES_CANTO = [
-    { id: 'dulce', tipo: 'yt', video: 'tReJt39fJMQ', inicio: 0, fin: 10.4, nombre: '«Dulce Jesús mío» cantado', detalle: 'Voz real, una sola vez, unos 10 segundos', letra: LETRA_DULCE },
-    { id: 'venven', tipo: 'yt', video: '3QRCOx0nUcs', inicio: 1, fin: 15.3, nombre: '«Ven, ven, ven» cantado', detalle: 'Coro de Fuentes Kids, unos 14 segundos', letra: LETRA_VEN },
+    { id: 'dulce', tipo: 'yt', video: 'tReJt39fJMQ', inicio: 0, fin: 10.3, tiempos: [0.1, 2.5, 4.95, 7.45], finVoz: 10.0, nombre: '«Dulce Jesús mío» cantado', detalle: 'Voz real, una sola vez, unos 10 segundos', letra: LETRA_DULCE },
+    { id: 'venven', tipo: 'yt', video: '3QRCOx0nUcs', inicio: 1, fin: 15.3, tiempos: [1.2, 5.5, 12.5], finVoz: 15.1, nombre: '«Ven, ven, ven» cantado', detalle: 'Coro de Fuentes Kids, unos 14 segundos', letra: LETRA_VEN },
     { id: 'familia', tipo: 'familia', nombre: 'Con nuestra propia voz', detalle: 'Graben una vez a la familia y se repite en cada gozo', letra: LETRA_DULCE },
     { id: 'instrumental', tipo: 'instrumental', nombre: 'Solo música, sin voz', detalle: 'Funciona sin internet', letra: LETRA_DULCE },
   ];
@@ -131,7 +133,7 @@
     if (botonLeyendo) { botonLeyendo.classList.remove('leyendo'); botonLeyendo.innerHTML = ico('voz') + ' Leer en voz alta'; botonLeyendo = null; }
   }
   function leerEnVoz(texto, boton) {
-    if (!('speechSynthesis' in window)) { alert('Su navegador no permite lectura en voz alta.'); return; }
+    if (!('speechSynthesis' in window)) { avisar('Este navegador no permite la lectura en voz alta.'); return; }
     const mismo = botonLeyendo === boton;
     pararLectura();
     if (mismo) return;
@@ -311,10 +313,20 @@
       // la letra avanza con el canto: cada línea se ilumina en su turno
       const promesa = C.yt.reproducir(op.video, 'Estribillo · ' + op.nombre, {
         inicio: op.inicio, fin: op.fin,
-        alProgreso: (p) => {
+        alProgreso: (p, t) => {
           barra.style.width = (p * 100).toFixed(1) + '%';
-          const n = Math.min(lineas.length - 1, Math.floor(p * lineas.length));
-          lineas.forEach((x, i) => { x.classList.toggle('activa', i === n); x.classList.toggle('pasada', i < n); });
+          // línea que se está cantando en este segundo, y cuánto de ella ya se cantó
+          const ts = op.tiempos || lineas.map((_, i) => op.inicio + (i * (op.fin - op.inicio)) / lineas.length);
+          let n = -1;
+          ts.forEach((ini, i) => { if (t >= ini - 0.05) n = i; });
+          n = Math.min(n, lineas.length - 1);
+          const ini = ts[n], fin = n + 1 < ts.length ? ts[n + 1] : (op.finVoz || op.fin);
+          const llenado = n < 0 ? 0 : Math.min(100, Math.max(0, ((t - ini) / Math.max(0.3, fin - ini)) * 100));
+          lineas.forEach((x, i) => {
+            x.classList.toggle('activa', i === n);
+            x.classList.toggle('pasada', i < n);
+            x.style.setProperty('--llenado', (i < n ? 100 : i === n ? llenado : 0).toFixed(1) + '%');
+          });
         },
       });
       mostrarSobreReproductor(caja);
@@ -338,7 +350,7 @@
     }
     if (estribilloActivo === caja) estribilloActivo = null;
     caja.classList.remove('sonando');
-    $$('.k-linea', caja).forEach((x) => x.classList.remove('activa', 'pasada'));
+    $$('.k-linea', caja).forEach((x) => { x.classList.remove('activa', 'pasada'); x.style.removeProperty('--llenado'); });
     b.innerHTML = ico('play') + ' Cantar otra vez';
     return r === 'completo';
   }
@@ -669,11 +681,7 @@
       for (let i = 0; i < gozos.length && estado.guiado; i++) {
         const g = gozos[i];
         g.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        g.classList.add('leyendo');
-        const largo = textoPlano(g.innerHTML).length;
-        // tiempo de lectura pausada en voz alta
-        await esperar(Math.max(7000, largo * 85));
-        g.classList.remove('leyendo');
+        await esperarLectura(g);
         if (!estado.guiado) break;
         estribillos[i + 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
         await esperar(700);
@@ -687,6 +695,37 @@
       pararGuiado(false);
     }
   }
+  // Tiempo para leer el gozo en voz alta, con calma (unas 2,2 palabras por segundo,
+  // como lee una familia frente al pesebre). Se ve una barrita y se puede seguir antes.
+  function esperarLectura(g) {
+    const verso = $$('.verso', g).map((x) => x.textContent).join(' ');
+    const palabras = verso.split(/\s+/).filter(Boolean).length;
+    const ms = Math.round(Math.max(6000, (palabras / 2.2) * 1000 + 1500));
+    g.classList.add('leyendo');
+    const pie = el('div', { class: 'lectura' }, `<div class="lectura-barra"><span></span></div>`);
+    const seguir = el('button', { class: 'btn', type: 'button' }, `${ico('flecha')} Ya lo leímos: cantar`);
+    pie.appendChild(seguir);
+    g.appendChild(pie);
+    const relleno = $('.lectura-barra span', pie);
+    relleno.style.transitionDuration = ms + 'ms';
+    requestAnimationFrame(() => requestAnimationFrame(() => { relleno.style.width = '100%'; }));
+    return new Promise((listo) => {
+      let hecho = false;
+      const terminar = () => {
+        if (hecho) return;
+        hecho = true;
+        clearTimeout(reloj);
+        clearInterval(vigia);
+        g.classList.remove('leyendo');
+        pie.remove();
+        listo();
+      };
+      const reloj = setTimeout(terminar, ms);
+      const vigia = setInterval(() => { if (!estado.guiado) terminar(); }, 200);
+      seguir.addEventListener('click', terminar);
+    });
+  }
+
   function pararGuiado(detenerMusica = true) {
     const fueGuiado = estado.guiado;
     estado.guiado = false;
@@ -821,7 +860,7 @@
   bTV.addEventListener('click', () => {
     estado.tv = !estado.tv;
     aplicarTV();
-    if (estado.tv) { pantallaCompleta(); avisar('Modo televisor: use las flechas del control y OK.'); }
+    if (estado.tv) { pantallaCompleta(); avisar('Modo televisor: usen las flechas del control y OK para tocar.'); }
   });
   const ENFOCABLES = 'button:not([disabled]):not([hidden]), a[href], summary, input';
   const visibleTV = (x) => x.offsetParent !== null || x === document.body;
@@ -945,7 +984,7 @@
   $('#btn-probar').addEventListener('click', () => {
     activarSonido();
     M.campanita();
-    setTimeout(() => { $('#aviso-titulo').textContent = '¿No escuchó la campanita? Revise esto:'; aviso.hidden = false; }, 1600);
+    setTimeout(() => { $('#aviso-titulo').textContent = '¿No escucharon la campanita? Revisen esto:'; aviso.hidden = false; }, 1600);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

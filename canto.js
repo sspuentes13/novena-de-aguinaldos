@@ -111,7 +111,7 @@
      * Reproduce un video. Debe llamarse dentro del toque del usuario la
      * primera vez (exigencia de iPhone/Android).
      * Con `inicio` y `fin` (segundos) suena solo ese fragmento, con un
-     * desvanecido suave al final. `alProgreso(0..1)` informa el avance.
+     * desvanecido suave al final. `alProgreso(0..1, segundo)` informa el avance y el segundo exacto del video.
      * Resuelve: 'completo' | 'detenido' | 'error'
      */
     reproducir(id, titulo, { inicio = 0, fin = null, alProgreso = null } = {}) {
@@ -147,11 +147,11 @@
           if (fin != null && t >= fin) { this._terminar(true); return; }
           let total = fin;
           if (total == null) { try { total = this.player.getDuration(); } catch (e) {} }
-          if (alProgreso && total > inicio) alProgreso(Math.min(1, Math.max(0, (t - inicio) / (total - inicio))));
+          if (alProgreso && total > inicio) alProgreso(Math.min(1, Math.max(0, (t - inicio) / (total - inicio))), t);
           if (fin == null) return;
           const resta = fin - t;
           try { this.player.setVolume(resta < DESVANECER ? Math.max(0, Math.round(100 * resta / DESVANECER)) : 100); } catch (e) {}
-        }, 100);
+        }, 80);
         // Si el navegador bloqueó el inicio automático, se pide tocar el video
         a.vigilante = setTimeout(() => {
           if (this._actual === a && !a.empezo) this.caja.classList.add('tocar-aqui');

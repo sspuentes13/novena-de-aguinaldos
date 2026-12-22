@@ -293,6 +293,9 @@ details.oracion-base p { font-size: 1rem; margin: .5rem 0 0; }
 }
 .gozo p.verso { line-height: 1.55; margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.36rem; text-wrap: balance; }
 .gozo.leyendo { box-shadow: 0 0 0 3px var(--oro), var(--sombra); }
+.lectura { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem 1rem; margin-top: 1.2rem; animation: aparecer .4s ease both; }
+.lectura-barra { flex: 1 1 10rem; max-width: 18rem; height: 4px; border-radius: 4px; background: rgba(140,36,51,.15); overflow: hidden; }
+.lectura-barra span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--vino), var(--oro)); transition: width linear; }
 
 .estribillo {
   margin: 1.1rem auto; text-align: center; color: #fff;
@@ -331,6 +334,15 @@ details.oracion-base p { font-size: 1rem; margin: .5rem 0 0; }
 .estribillo.sonando .karaoke .k-linea { opacity: .55; }
 .estribillo.sonando .karaoke .k-linea.pasada { opacity: .8; color: var(--oro-claro); }
 .estribillo.sonando .karaoke .k-linea.activa { opacity: 1; color: #fff8e6; transform: scale(1.04); text-shadow: 0 0 22px rgba(255, 220, 120, .55); }
+/* Karaoke de las versiones cantadas: el dorado avanza con la voz, segundo a segundo */
+.estribillo .karaoke .k-linea { width: fit-content; max-width: 100%; margin-inline: auto; }
+.estribillo.sonando .karaoke .k-linea[style*="--llenado"] {
+  color: transparent; text-shadow: none;
+  background: linear-gradient(90deg, var(--oro-claro) var(--llenado), rgba(255,248,230,.92) var(--llenado));
+  -webkit-background-clip: text; background-clip: text;
+}
+.estribillo.sonando .karaoke .k-linea.activa[style*="--llenado"] { filter: drop-shadow(0 0 12px rgba(255,220,120,.45)); }
+.estribillo.sonando .karaoke .k-linea.pasada[style*="--llenado"] { opacity: .85; }
 .karaoke .s { transition: color .15s, text-shadow .15s; }
 .karaoke .s.cantada { color: var(--oro-claro); text-shadow: 0 0 14px rgba(255, 220, 120, .8); }
 
