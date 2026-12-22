@@ -63,6 +63,8 @@
     { titulo: 'Hacia Belén va una burra', sub: NCN, video: 'PmG5xz3ZGX8', dur: '2:38' },
     { titulo: 'Antón tiruliruliru', sub: NCN, video: '9GJNw4hXNhk', dur: '1:52' },
     { titulo: 'A la nanita nana', sub: NCN, video: 'U00-74vbcBI', dur: '2:44' },
+    { titulo: 'A Belén, pastores', sub: NCN, video: 'bPWITa5uadE', dur: '2:19' },
+    { titulo: 'Adeste fideles (Ya vamos triunfantes)', sub: NCN, video: 'f-AkzWroR6Y', dur: '3:18' },
     { titulo: 'Pastores, venid', sub: 'Fuentes Kids', video: 'yMPhoFLNNhE', dur: '1:40' },
     { titulo: 'Ven a nuestras almas', sub: 'Fuentes Kids', video: '3QRCOx0nUcs', dur: '0:22' },
     // Los de siempre, para seguir la fiesta
@@ -74,6 +76,16 @@
     { titulo: 'Feliz Navidad', sub: NCN, video: 'f281Y5AIhdA', dur: '2:49' },
     { titulo: 'Blanca Navidad', sub: 'Fuentes Kids', video: 'vhu2ON69mrU', dur: '1:52' },
     { titulo: 'Noche de paz', sub: 'Fuentes Kids', video: 'eEKd8rM0qf0', dur: '3:12' },
+    { titulo: 'Cascabel', sub: 'Fuentes Kids', video: 'fvZfJk-8SGQ', dur: '2:31' },
+    { titulo: 'La marimorena', sub: 'CantaJuego', video: 'CSaoK1Aceb0', dur: '2:48' },
+    { titulo: 'Ya viene la vieja', sub: 'Los Niños Cantores', video: 'B0bwYeEARAE', dur: '2:46' },
+    // La parranda decembrina colombiana, para los grandes
+    { grupo: 'Parranda decembrina', titulo: 'Víspera de Año Nuevo', sub: 'Guillermo Buitrago', video: 'YMgctIGkcVY', dur: '2:53' },
+    { titulo: 'El año viejo', sub: 'Tony Camargo', video: 'OrEKkDwlXaM', dur: '3:04' },
+    { titulo: "Faltan cinco pa' las doce", sub: 'Néstor Zavarce', video: '6oRKtaK6pNY', dur: '3:09' },
+    { titulo: 'Sabor navideño', sub: 'Afrosound', video: '_7wemrsScO4', dur: '3:27' },
+    { titulo: 'Navidad negra', sub: 'Los Fabulosos Fin de Año', video: 'kIcS6n_eoCo', dur: '3:14' },
+    { titulo: 'Aires de Navidad', sub: 'Willie Colón y Héctor Lavoe', video: 'vCkgfY58qpA', dur: '4:12' },
   ];
 
   /* ---------------- Estado ---------------- */
@@ -311,8 +323,9 @@
     }
     if (op.tipo === 'yt' && C.yt.listo) {
       // la letra avanza con el canto: cada línea se ilumina en su turno
-      const promesa = C.yt.reproducir(op.video, 'Estribillo · ' + op.nombre, {
-        inicio: op.inicio, fin: op.fin,
+      C.yt.alSiguiente = null;
+      const promesa = C.yt.reproducir(op.video, op.nombre, {
+        inicio: op.inicio, fin: op.fin, sub: 'Estribillo de los gozos',
         alProgreso: (p, t) => {
           barra.style.width = (p * 100).toFixed(1) + '%';
           // línea que se está cantando en este segundo, y cuánto de ella ya se cantó
@@ -575,24 +588,51 @@
     {
       const s = seccion('villancicos', 'Villancicos', 'Para terminar', 'Villancicos');
       const rep = el('div', { class: 'reproductor revelar' });
-      const VACIO = `<div class="vacio">${VILLANCICOS.length} villancicos para cantar en familia. Escojan uno o tóquenlos todos seguidos.</div>`;
+      const VACIO = `<div class="vacio">${VILLANCICOS.length} villancicos para cantar en familia. Escojan uno, tóquenlos todos seguidos o al azar.</div>`;
       const escenario = el('div', { class: 'escenario' }, VACIO);
       rep.appendChild(escenario);
       const lista = el('div', { class: 'lista-villancicos' });
       const botones = [];
+      let cola = [];          // lo que falta por sonar cuando se tocan seguidos
       let enLista = false;
       let turnoVillancico = 0;
+      const fmt = (x) => { x = Math.max(0, Math.round(x)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
 
       function marcar(i) {
-        botones.forEach((b, j) => b.classList.toggle('sonando', j === i));
+        botones.forEach((b, j) => {
+          b.classList.toggle('sonando', j === i);
+          if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        });
       }
+      function pintarEscenario(v, i) {
+        const sigue = enLista && cola.length ? `<div class="despues">Después: <b>${VILLANCICOS[cola[0]].titulo}</b></div>` : '';
+        escenario.innerHTML = `<div class="sonando-ahora">
+          <div class="k-titulo"><span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Sonando ahora · ${String(i + 1).padStart(2, '0')}</div>
+          <div class="ahora">${v.titulo}</div><div class="vacio">${v.sub}</div>
+          <div class="esc-tiempo"><span class="esc-actual">0:00</span><div class="esc-linea"><span></span></div><span class="esc-total">${v.dur}</span></div>
+          <div class="esc-ctrl">
+            <button class="btn" type="button" data-a="pausa">${ico('pausa')} Pausar</button>
+            ${enLista ? `<button class="btn" type="button" data-a="sig">${ico('siguiente')} Siguiente</button>` : ''}
+            <button class="btn" type="button" data-a="parar">${ico('stop')} Detener</button>
+          </div>${sigue}</div>`;
+        $('[data-a="pausa"]', escenario).addEventListener('click', () => C.yt.alternarPausa());
+        const bs = $('[data-a="sig"]', escenario);
+        if (bs) bs.addEventListener('click', () => C.yt.saltar());
+        $('[data-a="parar"]', escenario).addEventListener('click', () => { enLista = false; cola = []; detenerTodo(); });
+      }
+      // el botón de pausa del escenario refleja lo que pase en el reproductor
+      C.yt.alCambiar = () => {
+        const b = $('[data-a="pausa"]', escenario);
+        if (b) b.innerHTML = C.yt.pausado ? ico('play') + ' Continuar' : ico('pausa') + ' Pausar';
+        escenario.classList.toggle('en-pausa', C.yt.pausado);
+      };
       async function tocarVillancico(i) {
         const v = VILLANCICOS[i];
         const turno = ++turnoVillancico;
         detenerTodo();
         pararLectura();
         marcar(i);
-        escenario.innerHTML = `<div class="sonando-ahora"><div class="k-titulo"><span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Sonando ahora</div><div class="ahora">${v.titulo}</div><div class="vacio">${v.sub}</div></div>`;
+        pintarEscenario(v, i);
         if (!C.yt.listo) {
           if (!C.yt.fallo) await Promise.race([prepararYT(), esperar(6000)]);
           if (turno !== turnoVillancico) return 'detenido';
@@ -603,13 +643,38 @@
             return 'sin-internet';
           }
         }
-        const r = await C.yt.reproducir(v.video, v.titulo);
+        C.yt.alSiguiente = enLista ? () => C.yt.saltar() : null;
+        const r = await C.yt.reproducir(v.video, v.titulo, {
+          sub: v.sub,
+          alProgreso: (p, t) => {
+            const linea = $('.esc-linea span', escenario);
+            if (!linea || turno !== turnoVillancico) return;
+            linea.style.width = (p * 100).toFixed(2) + '%';
+            $('.esc-actual', escenario).textContent = fmt(t);
+            if (C.yt.ultimoTiempo) $('.esc-total', escenario).textContent = fmt(C.yt.ultimoTiempo.total);
+          },
+        });
         // si mientras tanto se escogió otro villancico, ese manda en la pantalla
         if (turno === turnoVillancico) {
           marcar(-1);
           if (!enLista) escenario.innerHTML = VACIO;
         }
         return r;
+      }
+      async function tocarCola(indices) {
+        enLista = true;
+        cola = indices.slice();
+        while (cola.length && enLista) {
+          const i = cola.shift();
+          const r = await tocarVillancico(i);
+          // si un video no carga, se salta al siguiente; si la familia lo detuvo, se para
+          if (r === 'detenido' || r === 'sin-internet') break;
+          if (r === 'error') avisar(`«${VILLANCICOS[i].titulo}» no cargó. Sigue el próximo.`);
+        }
+        enLista = false;
+        cola = [];
+        C.yt.alSiguiente = null;
+        if (!C.yt.sonando) { marcar(-1); escenario.innerHTML = VACIO; }
       }
 
       let columna = null;
@@ -618,10 +683,12 @@
           columna = el('div', { class: 'grupo-villancicos' }, `<h3 class="grupo-tit">${v.grupo}</h3>`);
           lista.appendChild(columna);
         }
-        const b = el('button', { class: 'villancico', type: 'button' }, `<span class="num">${String(i + 1).padStart(2, '0')}</span><span class="nombre">${v.titulo}<small>${v.sub}</small></span><span class="dur">${v.dur}</span>`);
+        const b = el('button', { class: 'villancico', type: 'button' }, `<span class="num"><b>${String(i + 1).padStart(2, '0')}</b>${ico('play')}</span><span class="nombre">${v.titulo}<small>${v.sub}</small></span><span class="dur">${v.dur}</span>`);
         b.addEventListener('click', () => {
-          enLista = false;
-          if (b.classList.contains('sonando')) { detenerTodo(); return; }
+          if (b.classList.contains('sonando')) { enLista = false; cola = []; detenerTodo(); return; }
+          // dentro de una lista, escoger otro sigue la lista desde ese
+          if (enLista) { const orden = VILLANCICOS.map((_, k) => k); cola = orden.slice(i + 1); turnoVillancico++; C.yt.detener(); setTimeout(() => tocarCola([i, ...cola]), 0); return; }
+          C.yt.alSiguiente = null;
           tocarVillancico(i);
         });
         botones.push(b);
@@ -631,21 +698,15 @@
 
       const fila = el('div', { class: 'fila-botones' });
       const bTodos = el('button', { class: 'btn oro', type: 'button' }, ico('play') + ' Tocar todos seguidos');
-      bTodos.addEventListener('click', async () => {
-        enLista = true;
-        for (let i = 0; i < VILLANCICOS.length && enLista; i++) {
-          const r = await tocarVillancico(i);
-          // si un video no carga, se salta al siguiente; si la familia lo detuvo, se para
-          if (r === 'detenido' || r === 'sin-internet') break;
-          if (r === 'error') avisar(`«${VILLANCICOS[i].titulo}» no cargó. Sigue el próximo.`);
-        }
-        enLista = false;
-        if (!C.yt.sonando) { marcar(-1); escenario.innerHTML = VACIO; }
+      bTodos.addEventListener('click', () => tocarCola(VILLANCICOS.map((_, k) => k)));
+      const bAzar = el('button', { class: 'btn', type: 'button' }, ico('azar') + ' Al azar');
+      bAzar.addEventListener('click', () => {
+        const orden = VILLANCICOS.map((_, k) => k);
+        for (let k = orden.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [orden[k], orden[r]] = [orden[r], orden[k]]; }
+        tocarCola(orden);
       });
-      const bParar = el('button', { class: 'btn', type: 'button' }, ico('stop') + ' Detener');
-      bParar.addEventListener('click', () => { enLista = false; detenerTodo(); });
       fila.appendChild(bTodos);
-      fila.appendChild(bParar);
+      fila.appendChild(bAzar);
       rep.appendChild(fila);
       s.appendChild(rep);
 
@@ -774,6 +835,7 @@
     }
     if (actual === activaPrevia) return;
     activaPrevia = actual;
+    if (actual && actual !== 'inicio') guardar('donde', { dia: estado.dia, id: actual, fecha: new Date().toDateString() });
     const nav = $('#barra-nav');
     let enlace = null;
     $$('a', nav).forEach((a) => {
@@ -836,6 +898,22 @@
   bAuto.addEventListener('click', () => { estado.auto = !estado.auto; guardar('auto', estado.auto); pintarAuto(); if (estado.auto) activarSonido(); });
   $('#btn-parar').addEventListener('click', () => { detenerTodo(); pararLectura(); pararGuiado(); });
   $('#rf-cerrar').addEventListener('click', () => { detenerTodo(); });
+  $('#rf-pausa').addEventListener('click', () => C.yt.alternarPausa());
+  $('#rf-siguiente').addEventListener('click', () => { if (C.yt.alSiguiente) C.yt.alSiguiente(); });
+
+  // Compartir la novena (en el celular abre WhatsApp, etc.; en el computador copia el enlace)
+  $('#btn-compartir').addEventListener('click', async () => {
+    const url = location.origin + location.pathname;
+    const datos = { title: 'Novena de Aguinaldos', text: 'Recemos juntos la Novena de Aguinaldos, con los gozos cantados y villancicos:', url };
+    try {
+      if (navigator.share) { await navigator.share(datos); return; }
+      await navigator.clipboard.writeText(url);
+      avisar('Enlace copiado. Péguenlo en WhatsApp para invitar a la familia.');
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      avisar('Compartan este enlace: ' + url);
+    }
+  });
   $('#barra-dia').addEventListener('click', () => $('#portada').scrollIntoView({ behavior: 'smooth' }));
 
   /* ---------------- Modo televisor ----------------
@@ -1023,7 +1101,8 @@
     const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let W, H, estrellas, chispas;
     // en televisores y equipos modestos se dibuja a menor resolución
-    const dpr = Math.min(estado.tv ? 1 : 1.75, window.devicePixelRatio || 1);
+    // la resolución se recalcula en cada cambio de tamaño o zoom, para que nunca se pixele
+    let dpr = 1;
     // la chispa de luz se dibuja una sola vez y luego se copia (mucho más liviano)
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = 64;
@@ -1034,8 +1113,9 @@
       sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
     }
     function tam() {
-      W = cv.width = innerWidth * dpr;
-      H = cv.height = innerHeight * dpr;
+      dpr = Math.min(estado.tv ? 1.25 : 2.5, window.devicePixelRatio || 1);
+      W = cv.width = Math.round(innerWidth * dpr);
+      H = cv.height = Math.round(innerHeight * dpr);
       estrellas = Array.from({ length: Math.min(320, Math.round((innerWidth * innerHeight) / 5500)) }, () => ({
         x: Math.random() * W, y: Math.random() * H, r: (Math.random() * 1.3 + 0.3) * dpr, f: Math.random() * 6.28, v: 0.6 + Math.random() * 1.6,
       }));
@@ -1122,6 +1202,19 @@
     ocioso(() => prepararYT(), { timeout: 3500 });
   });
 
+  /* Si hoy ya habían empezado a rezar, se ofrece seguir donde iban */
+  function ofrecerSeguir() {
+    const d = leer('donde', null);
+    const p = $('#seguir-donde');
+    if (!d || d.dia !== estado.dia || d.fecha !== new Date().toDateString()) { p.hidden = true; return; }
+    const sec = SECCIONES.find((x) => x.id === d.id);
+    if (!sec) { p.hidden = true; return; }
+    p.innerHTML = '';
+    const a = el('a', { href: '#' + sec.id, class: 'btn-texto' }, `${ico('flecha')} Seguir donde íbamos: ${sec.nombreCorto}`);
+    p.appendChild(a);
+    p.hidden = false;
+  }
+
   /* ---------------- Arranque ---------------- */
   aplicarEscala();
   pintarAuto();
@@ -1132,4 +1225,5 @@
   cielo();
   pintarVelas();
   construir();
+  ofrecerSeguir();
 })();

@@ -63,8 +63,77 @@
         if (estado === YT_ESTADO.SONANDO) { try { this.player.pauseVideo(); } catch (e) {} }
         return;
       }
-      if (estado === YT_ESTADO.SONANDO) this._empezo(a);
+      if (estado === YT_ESTADO.SONANDO) {
+        this._empezo(a);
+        // reanudó (desde nuestro botón o desde el propio video): se vuelve a armar el corte
+        if (a.pausado) { a.pausado = false; this._armarTope(a); this._pintarPausa(); }
+      }
+      if (estado === YT_ESTADO.PAUSA && a.empezo && !a.pausado) {
+        a.pausado = true;
+        clearTimeout(a.tope);
+        a.tope = null;
+        this._pintarPausa();
+      }
       if (estado === YT_ESTADO.TERMINADO) this._terminar(true);
+    }
+
+    _armarTope(a, desde) {
+      clearTimeout(a.tope);
+      a.tope = null;
+      if (a.fin == null || !a.empezo) return;
+      let t = desde;
+      if (t == null) { try { t = this.player.getCurrentTime() || a.inicio; } catch (e) { t = a.inicio; } }
+      if (t > a.fin) t = a.inicio;
+      const ms = (a.fin - Math.max(a.inicio, t)) * 1000 + 900;
+      a.tope = setTimeout(() => { if (this._actual === a) this._terminar(true); }, Math.max(1500, ms));
+    }
+
+    /* Controles propios del reproductor: pausa, siguiente y tiempo */
+    pausar() {
+      const a = this._actual;
+      if (!a || a.pausado) return;
+      a.pausado = true;
+      clearTimeout(a.tope);
+      a.tope = null;
+      try { this.player.pauseVideo(); } catch (e) {}
+      this._pintarPausa();
+    }
+    continuar() {
+      const a = this._actual;
+      if (!a || !a.pausado) return;
+      try { this.player.playVideo(); } catch (e) {}
+    }
+    alternarPausa() {
+      if (this._actual && this._actual.pausado) this.continuar(); else this.pausar();
+    }
+    get pausado() {
+      return !!(this._actual && this._actual.pausado);
+    }
+    // Pasa a lo siguiente (cuenta como terminado, para que la lista siga)
+    saltar() {
+      if (!this._actual) return;
+      try { this.player.pauseVideo(); } catch (e) {}
+      this._terminar(true);
+    }
+    _pintarPausa() {
+      const b = this.caja && this.caja.querySelector('#rf-pausa');
+      if (!b) return;
+      const p = this.pausado;
+      b.innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-${p ? 'play' : 'pausa'}"/></svg>`;
+      b.setAttribute('aria-label', p ? 'Continuar' : 'Pausar');
+      b.title = p ? 'Continuar' : 'Pausar';
+      this.caja.classList.toggle('en-pausa', p);
+      this.alCambiar && this.alCambiar();
+    }
+    _pintarTiempo(t, ini, total) {
+      if (!this.caja) return;
+      const fmt = (x) => { x = Math.max(0, Math.round(x)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+      const dur = Math.max(0.1, total - ini);
+      const p = Math.min(1, Math.max(0, (t - ini) / dur));
+      this.caja.querySelector('.rf-linea span').style.width = (p * 100).toFixed(2) + '%';
+      this.caja.querySelector('.rf-actual').textContent = fmt(t - ini);
+      this.caja.querySelector('.rf-total').textContent = fmt(dur);
+      this.ultimoTiempo = { actual: t - ini, total: dur, p };
     }
 
     // El fragmento ya está sonando: se arma el corte por reloj, como seguro extra
@@ -76,8 +145,7 @@
       let t = a.inicio;
       try { t = this.player.getCurrentTime() || a.inicio; } catch (e) {}
       if (t < a.inicio - 0.6 || t > a.fin) { try { this.player.seekTo(a.inicio, true); } catch (e) {} t = a.inicio; }
-      const ms = (a.fin - Math.max(a.inicio, t)) * 1000 + 900;
-      a.tope = setTimeout(() => { if (this._actual === a) this._terminar(true); }, Math.max(1500, ms));
+      this._armarTope(a, t);
     }
 
     _terminar(completo, error) {
@@ -93,14 +161,21 @@
       a.resolver(completo ? 'completo' : error ? 'error' : 'detenido');
     }
 
-    mostrar(titulo) {
+    mostrar(titulo, sub) {
       this.caja.hidden = false;
       this.caja.querySelector('.rf-titulo').textContent = titulo || '';
+      this.caja.querySelector('.rf-sub').textContent = sub || '';
+      const sig = this.caja.querySelector('#rf-siguiente');
+      if (sig) sig.hidden = !this.alSiguiente;
+      this._pintarTiempo(0, 0, 0);
+      this._pintarPausa();
       requestAnimationFrame(() => this.caja.classList.add('visible'));
+      document.body.classList.add('con-reproductor');
     }
 
     ocultar() {
       this.caja.classList.remove('visible', 'tocar-aqui');
+      document.body.classList.remove('con-reproductor');
     }
 
     get sonando() {
@@ -114,13 +189,13 @@
      * desvanecido suave al final. `alProgreso(0..1, segundo)` informa el avance y el segundo exacto del video.
      * Resuelve: 'completo' | 'detenido' | 'error'
      */
-    reproducir(id, titulo, { inicio = 0, fin = null, alProgreso = null } = {}) {
+    reproducir(id, titulo, { inicio = 0, fin = null, alProgreso = null, sub = '' } = {}) {
       this.detener();
       return new Promise((resolver) => {
         if (!this.listo) { resolver('error'); return; }
-        const a = { resolver, id, empezo: false, inicio, fin, previo: null };
+        const a = { resolver, id, empezo: false, pausado: false, inicio, fin, previo: null };
         this._actual = a;
-        this.mostrar(titulo);
+        this.mostrar(titulo, sub);
         try {
           this.player.unMute();
           this.player.setVolume(100);
@@ -147,6 +222,7 @@
           if (fin != null && t >= fin) { this._terminar(true); return; }
           let total = fin;
           if (total == null) { try { total = this.player.getDuration(); } catch (e) {} }
+          if (total > inicio) this._pintarTiempo(t, inicio, total);
           if (alProgreso && total > inicio) alProgreso(Math.min(1, Math.max(0, (t - inicio) / (total - inicio))), t);
           if (fin == null) return;
           const resta = fin - t;

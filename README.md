@@ -27,7 +27,9 @@ Las oraciones de siempre, las nueve consideraciones, los gozos con el estribillo
 | **Oraciones completas** | Señal de la Cruz, Acto de contrición, Oración para todos los días, a la Santísima Virgen, a San José y al Niño Jesús, con contadores para los Glorias, Avemarías y Padrenuestros. |
 | **Gozos cantados con voz real** | Después de cada gozo suena **solo el pedacito del estribillo** (unos 10 a 14 segundos), no la canción completa, y la letra se va pintando de dorado justo al ritmo de la voz (tiempos medidos sobre cada grabación). Se puede escoger «Dulce Jesús mío», «Ven, ven, ven», la voz grabada de la propia familia o una versión instrumental sin internet. Si un video no carga, suena sola la versión instrumental. |
 | **Modo guiado** | Recorre los gozos uno por uno: da el tiempo justo para leer cada gozo en voz alta (con una barrita que lo muestra y un botón «Ya lo leímos: cantar») y luego canta el estribillo. |
-| **Villancicos** | 19 villancicos cantados en dos grupos («De la novena» y «Para seguir la fiesta»), para escuchar uno a uno o todos seguidos. |
+| **Villancicos** | 30 villancicos y canciones decembrinas en tres grupos: «De la novena», «Para seguir la fiesta» y «Parranda decembrina» (Buitrago, Tony Camargo, Néstor Zavarce, Afrosound…). Se tocan uno a uno, todos seguidos o al azar, con pausa, siguiente y tiempo. |
+| **Reproductor propio** | Título, pausa, siguiente, barra de tiempo y la letra del estribillo pintándose al ritmo de la voz. |
+| **Para compartir** | Botón para enviar la novena por WhatsApp a la familia y opción de «Seguir donde íbamos» si se cierra la página. |
 | **Modo televisor** | Letra de sala, márgenes seguros para el televisor y manejo con el control remoto: flechas para moverse, OK para cantar. |
 | **Letra grande** | Tipografía pensada para leer a distancia y para los abuelos, con botones para agrandarla o achicarla. |
 | **Lectura en voz alta** | Cada oración y consideración se puede escuchar. |
@@ -60,7 +62,7 @@ Las oraciones de siempre, las nueve consideraciones, los gozos con el estribillo
 **Música** (se reproduce con el reproductor oficial de YouTube; los derechos son de sus autores)
 - Estribillo «Dulce Jesús mío»: Deleit Music.
 - Estribillo «Ven a nuestras almas (Ven, ven, ven)»: Fuentes Kids.
-- Villancicos: Los Niños Cantores de Navidad, Fuentes Kids y Discos Fuentes, con sus videos oficiales.
+- Villancicos: Los Niños Cantores de Navidad, Fuentes Kids, Discos Fuentes, CantaJuego, Afrosound, Guillermo Buitrago, Tony Camargo, Néstor Zavarce, Willie Colón y Héctor Lavoe, con sus videos oficiales.
 - Versión instrumental: compuesta en el navegador con Web Audio, sin archivos de audio.
 
 **Diseño**
